@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { 
   Search, 
   MapPin, 
@@ -8,7 +8,6 @@ import {
   FileText, 
   Layers,
   ArrowUpDown,
-  Sparkles,
   Compass,
   Clock,
   Award,
@@ -96,16 +95,15 @@ export default function CatalogView({
     return found.length > 0 ? found : items.slice(0, 5);
   }, [items]);
 
-  // Auto-advance hero spotlight every 6 seconds
-  useEffect(() => {
-    if (heroSpotlights.length <= 1) return;
-    const timer = setInterval(() => {
-      setHeroIdx((prev) => (prev + 1) % heroSpotlights.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [heroSpotlights.length]);
-
   const currentHeroItem = heroSpotlights[heroIdx] || items[0];
+  const mappedCount = items.filter(
+    (b) =>
+      b.lat !== null &&
+      b.lng !== null &&
+      Number.isFinite(b.lat) &&
+      Number.isFinite(b.lng)
+  ).length;
+  const statusLevelCount = new Set(items.map((b) => b.status)).size;
 
   // Status counts
   const statusCounts = useMemo(() => {
@@ -164,99 +162,85 @@ export default function CatalogView({
   return (
     <div className="min-h-screen exhibition-bg text-[#f5f2eb] relative overflow-hidden">
       {/* ==================== 1. MONUMENTAL HERO SECTION ==================== */}
-      <section className="relative pt-8 pb-14 md:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section className="relative pt-5 pb-6 sm:pt-8 sm:pb-10 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         {/* Cathedral Light Beam Effect */}
         <div className="pointer-events-none absolute -top-40 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-b from-[#d4af37]/15 via-[#d4af37]/5 to-transparent blur-3xl cathedral-beam" />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center relative z-10">
           {/* Left Hero Copy */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-[#d4af37] animate-ping" />
-              <span className="text-[11px] font-mono uppercase tracking-widest text-[#f3e5ab] font-semibold">
-                Eksibisi Digital Warisan Nusantara · Sejak 1695
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 backdrop-blur-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37]" />
+              <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-[#f3e5ab] font-semibold">
+                Arsip Warisan Gereja GPIB
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-serif font-bold tracking-tight leading-[1.1] text-[#f5f2eb]">
-              Menjelajahi Jejak Abadi{" "}
+            <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-serif font-bold tracking-tight leading-[1.1] text-[#f5f2eb]">
+              Menelusuri Jejak Sejarah{" "}
               <span className="shimmer-gold italic font-normal block sm:inline">
-                Arsitektur & Iman
-              </span>{" "}
-              di Nusantara
+                Gereja GPIB
+              </span>
             </h1>
 
             <p className="text-sm sm:text-base lg:text-lg text-[#c2b8a8] leading-relaxed font-light max-w-2xl">
-              Dokumentasi kuratorial{" "}
+              Jelajahi{" "}
               <strong className="text-[#f3e5ab] font-medium">
-                {items.length} Bangunan Cagar Budaya GPIB
+                {items.length} bangunan bersejarah
               </strong>{" "}
-              yang membentang lebih dari tiga abad sejarah Indonesia — dari gereja Barok
-              abad ke-17, rotunda Klasikisme Eropa, hingga langgam Art Deco tropis.
+              beserta kisah, status pelestarian, dan lokasinya di Indonesia.
             </p>
 
             {/* Primary Call to Actions */}
-            <div className="pt-2 flex flex-wrap items-center gap-3.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={() => scrollToSection("katalog-kurasi")}
-                className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#d4af37] via-[#e8c86b] to-[#c59b27] text-[#0b0a08] font-bold text-xs sm:text-sm shadow-xl shadow-[#d4af37]/25 hover:brightness-110 hover:scale-[1.02] flex items-center gap-2 transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#e8c86b] to-[#c59b27] text-[#0b0a08] font-bold text-xs sm:text-sm shadow-lg shadow-[#d4af37]/20 hover:brightness-110 flex items-center gap-2 transition-all cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>Jelajahi {items.length} Monumen Bersejarah</span>
-              </button>
-
-              <button
-                onClick={() => onOpenDeckAt(1)}
-                className="px-5 py-3.5 rounded-2xl border border-[#3a3327] bg-[#161410]/85 hover:border-[#d4af37] text-[#f5f2eb] hover:text-[#f3e5ab] text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md transition-all cursor-pointer"
-              >
-                <Layers className="w-4 h-4 text-[#d4af37]" />
-                <span>Buka Mode Presentasi Slide</span>
+                <BookOpen className="w-4 h-4" />
+                <span>Jelajahi katalog</span>
               </button>
 
               <button
                 onClick={() => scrollToSection("peta-nusantara")}
-                className="px-4 py-3.5 rounded-2xl border border-[#2b261e] bg-[#12110e]/80 hover:border-[#5a94d6] text-[#c2b8a8] hover:text-white text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl border border-[#2b261e] bg-[#12110e]/80 hover:border-[#5a94d6] text-[#c2b8a8] hover:text-white text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
               >
                 <Compass className="w-4 h-4 text-[#5a94d6]" />
-                <span>Peta Sebaran</span>
+                <span>Peta sebaran</span>
               </button>
+
+              <span className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#8c8273]">
+                <Layers className="h-3.5 w-3.5 text-[#d4af37]" />
+                Mode slide tersedia
+              </span>
             </div>
 
-            {/* 4 Luxury Glass KPI Metrics */}
-            <div className="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-2xl border border-[#2c271e] bg-[#13110e]/80 backdrop-blur-md">
-                <div className="text-2xl sm:text-3xl font-serif font-bold text-[#f3e5ab]">
-                  1695
+            {/* Compact collection summary */}
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              <div className="rounded-xl border border-[#2c271e] bg-[#13110e]/80 px-3 py-2 sm:p-3.5">
+                <div className="text-lg sm:text-2xl font-serif font-bold text-[#f3e5ab]">
+                  {items.length}
                 </div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-[#8c8273] mt-0.5">
-                  Situs Tertua (Sion)
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-2xl border border-[#2c271e] bg-[#13110e]/80 backdrop-blur-md">
-                <div className="text-2xl sm:text-3xl font-serif font-bold text-[#d4af37]">
-                  {padNumber(items.length)}
-                </div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-[#8c8273] mt-0.5">
-                  Monumen Terdata
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8c8273]">
+                  Bangunan
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-[#2c271e] bg-[#13110e]/80 backdrop-blur-md">
-                <div className="text-2xl sm:text-3xl font-serif font-bold text-[#5a94d6]">
-                  {items.filter((b) => b.lat && b.lng).length}
+              <div className="rounded-xl border border-[#2c271e] bg-[#13110e]/80 px-3 py-2 sm:p-3.5">
+                <div className="text-lg sm:text-2xl font-serif font-bold text-[#5a94d6]">
+                  {mappedCount}
                 </div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-[#8c8273] mt-0.5">
-                  Titik Koordinat GPS
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8c8273]">
+                  Titik peta
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-[#2c271e] bg-[#13110e]/80 backdrop-blur-md">
-                <div className="text-2xl sm:text-3xl font-serif font-bold text-[#52b788]">
-                  04
+              <div className="rounded-xl border border-[#2c271e] bg-[#13110e]/80 px-3 py-2 sm:p-3.5">
+                <div className="text-lg sm:text-2xl font-serif font-bold text-[#52b788]">
+                  {statusLevelCount}
                 </div>
-                <div className="text-[10px] font-mono uppercase tracking-wider text-[#8c8273] mt-0.5">
-                  Tingkat Status SK
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8c8273]">
+                  Kategori status
                 </div>
               </div>
             </div>
@@ -265,7 +249,38 @@ export default function CatalogView({
           {/* Right Hero Interactive Arch Showcase — Clean Separation Between Arch & Text */}
           <div className="lg:col-span-5 flex flex-col items-center">
             {currentHeroItem && (
-              <div className="w-full max-w-md space-y-3">
+              <button
+                type="button"
+                onClick={() => setExhibitionBuilding(currentHeroItem)}
+                className="lg:hidden w-full flex items-center gap-3 rounded-2xl border border-[#2e2920] bg-[#13110e]/95 p-3 text-left shadow-lg"
+              >
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl arch-frame">
+                  <ArchImage
+                    src={currentHeroItem.fotos?.[0]?.src}
+                    title={currentHeroItem.nama}
+                    no={currentHeroItem.no}
+                    status={currentHeroItem.status}
+                    didirikan={currentHeroItem.didirikan}
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-[#d4af37]">
+                    <span>Sorotan koleksi</span>
+                    <span className="text-[#8c8273]">· #{padNumber(currentHeroItem.no)}</span>
+                  </div>
+                  <div className="truncate font-serif text-base font-bold text-[#f5f2eb]">
+                    {currentHeroItem.nama}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[#b8ae9e]">
+                    <span>{currentHeroItem.didirikan || "Bangunan bersejarah"}</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-[#d4af37]" />
+                  </div>
+                </div>
+              </button>
+            )}
+
+            {currentHeroItem && (
+              <div className="hidden lg:block w-full max-w-md space-y-3">
                 {/* 1. Pure Arch Image Container (No text at top corners!) */}
                 <div
                   onClick={() => setExhibitionBuilding(currentHeroItem)}
@@ -345,166 +360,106 @@ export default function CatalogView({
         </div>
       </section>
 
-      {/* ==================== 2. INFINITE HISTORICAL TICKER RIBBON ==================== */}
-      <div className="w-full border-y border-[#26221b] bg-[#100e0b]/95 py-3 overflow-hidden">
-        <div className="animate-marquee flex items-center gap-8 text-xs font-mono text-[#a89f91]">
-          {[...items.slice(0, 12), ...items.slice(0, 12)].map((b, i) => (
-            <button
-              key={`${b.id}-${i}`}
-              onClick={() => setExhibitionBuilding(b)}
-              className="flex items-center gap-2.5 hover:text-[#f3e5ab] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span className="text-[#d4af37]">✦</span>
-              <span className="font-bold text-[#f5f2eb]">#{padNumber(b.no)}</span>
-              <span>{b.nama.toUpperCase()}</span>
-              <span className="px-2 py-0.5 rounded bg-[#1d1a14] border border-[#2e2920] text-[10px] text-[#d4af37]">
-                {b.didirikan || b.status}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ==================== 3. LORONG WAKTU LINTAS ABAD (ERA EXPLORER) ==================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-6 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="text-xs font-mono uppercase tracking-widest text-[#d4af37] flex items-center gap-1.5 mb-1">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Kronologi Sejarah Arsitektur</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#f5f2eb]">
-              Perjalanan Lintas Empat Abad
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-[#a89f91] max-w-md font-light">
-            Pilih periode abad di bawah ini untuk menyaring bangunan berdasarkan masa
-            berdirinya dan mengamati evolusi gaya arsitektur gereja di Indonesia.
-          </p>
-        </div>
-
-        {/* Interactive Century Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {ERA_TABS.map((era) => {
-            const isSelected = activeEra === era.id;
-            return (
-              <div
-                key={era.id}
-                onClick={() => {
-                  setActiveEra(era.id);
-                  scrollToSection("katalog-kurasi");
-                }}
-                className={`p-4 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col justify-between ${
-                  isSelected
-                    ? "bg-gradient-to-br from-[#241f15] to-[#16130d] border-[#d4af37] shadow-lg shadow-[#d4af37]/15 -translate-y-0.5"
-                    : "bg-[#12110e] border-[#26221b] hover:border-[#453d30]"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#d4af37] mb-1">
-                    <span>{era.sub}</span>
-                    {isSelected && <span>● Aktif</span>}
-                  </div>
-                  <h3 className="font-serif font-bold text-base text-[#f5f2eb] mb-1.5">
-                    {era.label}
-                  </h3>
-                  <p className="text-[11px] text-[#9c9283] leading-relaxed line-clamp-3">
-                    {era.desc}
-                  </p>
-                </div>
-
-                <div className="pt-3 mt-3 border-t border-[#242019] flex items-center justify-between text-[11px] font-mono text-[#f3e5ab]">
-                  <span>Filter Periode</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4af37]" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ==================== 4. CURATED ARCH GALLERY (35 MONUMENTS) ==================== */}
+      {/* ==================== 2. CURATED ARCH GALLERY ==================== */}
       <section
         id="katalog-kurasi"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-8 space-y-5 sm:space-y-7 scroll-mt-20"
       >
-        {/* Filter & Search Bar (Static — Does Not Float Over Cards) */}
-        <div className="p-4 rounded-2xl border border-[#302b22] bg-[#12110e] shadow-xl flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-          {/* Status Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 text-xs">
-            {STATUS_FILTERS.map((st) => {
-              const isAct = activeStatus === st;
-              return (
-                <button
-                  key={st}
-                  onClick={() => setActiveStatus(st)}
-                  className={`px-3.5 py-2 rounded-xl border whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isAct
-                      ? "bg-[#d4af37] border-[#d4af37] text-[#0b0a08] font-bold shadow-md shadow-[#d4af37]/20"
-                      : "bg-[#181612] border-[#28241d] text-[#d1c7b7] hover:border-[#453e31]"
-                  }`}
-                >
-                  {st !== "Semua" && (
-                    <span
-                      className="w-2 h-2 rounded-full"
-                      style={{
-                        backgroundColor: isAct ? "#0b0a08" : getStatusColor(st),
-                      }}
-                    />
-                  )}
-                  <span>{st}</span>
-                  <span
-                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                      isAct ? "bg-black/20 text-[#0b0a08]" : "bg-[#221f19] text-[#a89f91]"
-                    }`}
-                  >
-                    {statusCounts[st] || 0}
-                  </span>
-                </button>
-              );
-            })}
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <div className="mb-1 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[#d4af37]">
+              Katalog warisan
+            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f2eb]">
+              Jelajahi koleksi
+            </h2>
+          </div>
+          <div className="shrink-0 rounded-full border border-[#302b22] bg-[#12110e] px-3 py-1.5 text-[10px] sm:text-xs font-mono text-[#a89f91]">
+            <span className="font-bold text-[#f3e5ab]">{filteredItems.length}</span>
+            {" "}hasil
+          </div>
+        </div>
 
-            {activeEra !== "all" && (
+        {/* Search and filters appear before secondary editorial content */}
+        <div className="rounded-2xl border border-[#302b22] bg-[#12110e] p-3 sm:p-4 shadow-xl space-y-3">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8c8273]" />
+            <input
+              type="text"
+              aria-label="Cari berdasarkan nama, lokasi, tahun, atau nomor SK"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama, lokasi, tahun, atau SK..."
+              className="w-full bg-[#181612] border border-[#2c271f] rounded-xl pl-10 pr-10 py-3 text-sm text-[#f5f2eb] placeholder-[#706759] focus:outline-none focus:border-[#d4af37]"
+            />
+            {search && (
               <button
-                onClick={() => setActiveEra("all")}
-                className="px-3 py-2 rounded-xl bg-[#d4af37]/20 border border-[#d4af37] text-[#f3e5ab] text-xs font-mono whitespace-nowrap cursor-pointer"
+                type="button"
+                aria-label="Hapus pencarian"
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#a89f91] hover:text-white"
               >
-                Abad ke-{activeEra} ✕
+                ✕
               </button>
             )}
           </div>
 
-          {/* Search & Sort Controls */}
-          <div className="flex items-center gap-2.5">
-            <div className="relative flex-1 sm:w-72">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8c8273]" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari gereja, kota, tahun, SK..."
-                className="w-full bg-[#181612] border border-[#2c271f] rounded-xl pl-10 pr-8 py-2 text-xs text-[#f5f2eb] placeholder-[#706759] focus:outline-none focus:border-[#d4af37]"
-              />
-              {search && (
+          <div className="flex items-center gap-2">
+            {/* Status filters scroll horizontally on narrow screens */}
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+              {STATUS_FILTERS.map((st) => {
+                const isAct = activeStatus === st;
+                return (
+                  <button
+                    key={st}
+                    onClick={() => setActiveStatus(st)}
+                    className={`px-3.5 py-2 rounded-xl border whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
+                      isAct
+                        ? "bg-[#d4af37] border-[#d4af37] text-[#0b0a08] font-bold shadow-md shadow-[#d4af37]/20"
+                        : "bg-[#181612] border-[#28241d] text-[#d1c7b7] hover:border-[#453e31]"
+                    }`}
+                  >
+                    {st !== "Semua" && (
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{
+                          backgroundColor: isAct ? "#0b0a08" : getStatusColor(st),
+                        }}
+                      />
+                    )}
+                    <span>{st}</span>
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                        isAct ? "bg-black/20 text-[#0b0a08]" : "bg-[#221f19] text-[#a89f91]"
+                      }`}
+                    >
+                      {statusCounts[st] || 0}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {activeEra !== "all" && (
                 <button
-                  onClick={() => setSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#a89f91] hover:text-white"
+                  onClick={() => setActiveEra("all")}
+                  className="px-3 py-2 rounded-xl bg-[#d4af37]/20 border border-[#d4af37] text-[#f3e5ab] text-xs font-mono whitespace-nowrap cursor-pointer"
                 >
-                  ✕
+                  Abad ke-{activeEra} ✕
                 </button>
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 bg-[#181612] border border-[#2c271f] rounded-xl px-3 py-2 text-xs text-[#d1c7b7]">
+            <div className="flex shrink-0 items-center gap-1.5 bg-[#181612] border border-[#2c271f] rounded-xl px-2.5 py-2.5 text-xs text-[#d1c7b7]">
               <ArrowUpDown className="w-3.5 h-3.5 text-[#d4af37]" />
               <select
+                aria-label="Urutkan koleksi"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "no" | "nama" | "tahun")}
-                className="bg-transparent text-[#f5f2eb] focus:outline-none cursor-pointer font-medium"
+                className="max-w-[108px] bg-transparent text-[#f5f2eb] focus:outline-none cursor-pointer font-medium"
               >
-                <option value="no" className="bg-[#181714]">Urutan Inventaris</option>
-                <option value="tahun" className="bg-[#181714]">Tahun Tertua</option>
-                <option value="nama" className="bg-[#181714]">Abjad Nama</option>
+                <option value="no" className="bg-[#181714]">Nomor</option>
+                <option value="tahun" className="bg-[#181714]">Tahun</option>
+                <option value="nama" className="bg-[#181714]">Nama</option>
               </select>
             </div>
           </div>
@@ -636,21 +591,99 @@ export default function CatalogView({
         )}
       </section>
 
-      {/* ==================== 5. INTERACTIVE NUSANTARA MAP SECTION ==================== */}
+      {/* ==================== 3. SECONDARY EDITORIAL CONTENT ==================== */}
+      <div className="w-full border-y border-[#26221b] bg-[#100e0b]/95 py-3 overflow-hidden">
+        <div className="animate-marquee flex items-center gap-8 text-xs font-mono text-[#a89f91]">
+          {[...items.slice(0, 12), ...items.slice(0, 12)].map((b, i) => (
+            <button
+              key={`${b.id}-${i}`}
+              onClick={() => setExhibitionBuilding(b)}
+              className="flex items-center gap-2.5 hover:text-[#f3e5ab] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span className="text-[#d4af37]">✦</span>
+              <span className="font-bold text-[#f5f2eb]">#{padNumber(b.no)}</span>
+              <span>{b.nama.toUpperCase()}</span>
+              <span className="px-2 py-0.5 rounded bg-[#1d1a14] border border-[#2e2920] text-[10px] text-[#d4af37]">
+                {b.didirikan || b.status}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 sm:pt-14 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="text-xs font-mono uppercase tracking-widest text-[#d4af37] flex items-center gap-1.5 mb-1">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Kronologi Sejarah Arsitektur</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#f5f2eb]">
+              Perjalanan Lintas Empat Abad
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-[#a89f91] max-w-md font-light">
+            Pilih periode abad untuk menyaring bangunan berdasarkan masa berdirinya.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {ERA_TABS.map((era) => {
+            const isSelected = activeEra === era.id;
+            return (
+              <div
+                key={era.id}
+                onClick={() => {
+                  setActiveEra(era.id);
+                  scrollToSection("katalog-kurasi");
+                }}
+                className={`p-4 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col justify-between ${
+                  isSelected
+                    ? "bg-gradient-to-br from-[#241f15] to-[#16130d] border-[#d4af37] shadow-lg shadow-[#d4af37]/15 -translate-y-0.5"
+                    : "bg-[#12110e] border-[#26221b] hover:border-[#453d30]"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#d4af37] mb-1">
+                    <span>{era.sub}</span>
+                    {isSelected && <span>● Aktif</span>}
+                  </div>
+                  <h3 className="font-serif font-bold text-base text-[#f5f2eb] mb-1.5">
+                    {era.label}
+                  </h3>
+                  <p className="text-[11px] text-[#9c9283] leading-relaxed line-clamp-3">
+                    {era.desc}
+                  </p>
+                </div>
+
+                <div className="pt-3 mt-3 border-t border-[#242019] flex items-center justify-between text-[11px] font-mono text-[#f3e5ab]">
+                  <span>Filter Periode</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[#d4af37]" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ==================== 4. INTERACTIVE NUSANTARA MAP SECTION ==================== */}
       <section
         id="peta-nusantara"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-6"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-5 sm:space-y-6 scroll-mt-20"
       >
-        <div className="p-6 sm:p-8 rounded-3xl border border-[#2e2920] bg-[#12110e]/90 shadow-2xl space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#242019] pb-5">
+        <div className="p-4 sm:p-8 rounded-3xl border border-[#2e2920] bg-[#12110e]/90 shadow-2xl space-y-5 sm:space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 border-b border-[#242019] pb-4 sm:pb-5">
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-[#5a94d6] flex items-center gap-1.5 mb-1">
                 <Compass className="w-3.5 h-3.5" />
                 <span>Kartografi Interaktif Nusantara</span>
               </div>
-              <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#f5f2eb]">
-                Peta Sebaran {items.length} Bangunan Cagar Budaya
+              <h2 className="text-xl sm:text-4xl font-serif font-bold text-[#f5f2eb]">
+                Jelajahi peta sebaran
               </h2>
+              <p className="mt-1 text-xs sm:text-sm text-[#a89f91]">
+                {mappedCount} titik terpetakan dari {items.length} koleksi.
+              </p>
             </div>
 
             {/* Status Legend Pills */}
@@ -675,19 +708,19 @@ export default function CatalogView({
           <MapInteractive
             items={items}
             focusedBuildingId={focusedMapId}
-            height="540px"
+            height="clamp(360px, 62dvh, 540px)"
             onSelectBuilding={(id) => {
               const found = items.find((b) => b.id === id);
               if (found) setExhibitionBuilding(found);
             }}
           />
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-[#8c8273]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] sm:text-xs font-mono text-[#8c8273]">
             <span>
-              ✦ KLIK PIN PADA PETA UNTUK MEMBUKA FOTO & EKSIBISI LENGKAP BANGUNAN
+              ✦ PILIH PIN UNTUK MEMBUKA DETAIL BANGUNAN
             </span>
             <span>
-              TERPETAKAN: {items.filter((b) => b.lat && b.lng).length} DARI {items.length} MONUMEN
+              TITIK TERPETAKAN: {mappedCount}/{items.length}
             </span>
           </div>
         </div>

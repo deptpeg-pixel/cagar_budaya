@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { 
   Compass, 
   Printer, 
@@ -10,9 +11,13 @@ import {
   Layers,
   MapPin,
   BarChart3,
-  BookOpen
+  BookOpen,
+  MoreHorizontal,
+  X
 } from "lucide-react";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+
+type MobileDestination = "catalog" | "map" | "slide";
 
 interface NavbarProps {
   viewMode: "deck" | "grid";
@@ -27,6 +32,79 @@ export function Navbar({
   onJumpToSlide,
   onOpenOverview,
 }: NavbarProps) {
+  const [activeMobileDestination, setActiveMobileDestination] =
+    useState<MobileDestination>("catalog");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pendingMobileSectionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (viewMode !== "grid") return;
+
+    const pendingSectionId = pendingMobileSectionRef.current;
+    if (pendingSectionId) {
+      document.getElementById(pendingSectionId)?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+      pendingMobileSectionRef.current = null;
+    }
+
+    const catalogSection = document.getElementById("katalog-kurasi");
+    const mapSection = document.getElementById("peta-nusantara");
+    if (!catalogSection || !mapSection) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSection = entries.find((entry) => entry.isIntersecting);
+        if (visibleSection) {
+          setActiveMobileDestination(
+            visibleSection.target.id === "peta-nusantara" ? "map" : "catalog"
+          );
+        }
+      },
+      { rootMargin: "-72px 0px -55% 0px" }
+    );
+
+    observer.observe(catalogSection);
+    observer.observe(mapSection);
+    return () => observer.disconnect();
+  }, [viewMode]);
+
+  const scrollToSection = (sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  const navigateToCatalog = () => {
+    setActiveMobileDestination("catalog");
+    setMobileMenuOpen(false);
+    if (viewMode !== "grid") {
+      pendingMobileSectionRef.current = "katalog-kurasi";
+      onViewModeChange("grid");
+      return;
+    }
+    scrollToSection("katalog-kurasi");
+  };
+
+  const navigateToMap = () => {
+    setActiveMobileDestination("map");
+    setMobileMenuOpen(false);
+    if (viewMode !== "grid") {
+      pendingMobileSectionRef.current = "peta-nusantara";
+      onViewModeChange("grid");
+      return;
+    }
+    scrollToSection("peta-nusantara");
+  };
+
+  const navigateToSlides = () => {
+    setActiveMobileDestination("slide");
+    setMobileMenuOpen(false);
+    onViewModeChange("deck");
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -40,33 +118,38 @@ export function Navbar({
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 w-full border-b border-[#28241d] bg-[#0c0b09]/85 backdrop-blur-xl px-4 py-3 transition-colors duration-200">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
         {/* Brand */}
         <Link 
           href="/" 
-          onClick={() => onViewModeChange("grid")}
-          className="flex items-center gap-3 group cursor-pointer"
+          onClick={() => {
+            setActiveMobileDestination("catalog");
+            setMobileMenuOpen(false);
+            onViewModeChange("grid");
+          }}
+          className="flex min-w-0 items-center gap-2 sm:gap-3 group cursor-pointer"
         >
-          <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#d4af37]/40 group-hover:border-[#d4af37] shadow-md shadow-[#d4af37]/10 transition-all flex items-center justify-center bg-[#14120e]">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl overflow-hidden border border-[#d4af37]/40 group-hover:border-[#d4af37] shadow-md shadow-[#d4af37]/10 transition-all flex items-center justify-center bg-[#14120e]">
             <img 
               src="/favicon.png" 
               alt="Logo Cagar Budaya GPIB" 
               className="w-full h-full object-cover" 
             />
           </div>
-          <div>
-            <div className="font-serif text-sm sm:text-base tracking-wider font-bold text-[#f5f2eb] group-hover:text-[#f3e5ab] transition-colors">
+          <div className="min-w-0">
+            <div className="font-serif text-xs sm:text-base tracking-wide sm:tracking-wider font-bold text-[#f5f2eb] group-hover:text-[#f3e5ab] transition-colors whitespace-nowrap">
               CAGAR BUDAYA · GPIB
             </div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-[#9c9283] -mt-0.5">
+            <div className="hidden sm:block text-[9px] font-mono uppercase tracking-widest text-[#9c9283] -mt-0.5">
               Arsip & Eksibisi Warisan Sejarah
             </div>
           </div>
         </Link>
 
         {/* Navigation Quick Links */}
-        <nav className="hidden md:flex items-center gap-1.5 text-xs text-[#d1c7b7]">
+        <nav className="hidden xl:flex items-center gap-1.5 text-xs text-[#d1c7b7]">
           {onJumpToSlide && (
             <>
               <button
@@ -109,11 +192,14 @@ export function Navbar({
         </nav>
 
         {/* View Mode Switcher & Tools */}
-        <div className="flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-2">
           {/* Mode Switcher */}
           <div className="flex items-center bg-[#181612] border border-[#2c271f] rounded-xl p-1">
             <button
-              onClick={() => onViewModeChange("grid")}
+              onClick={() => {
+                setActiveMobileDestination("catalog");
+                onViewModeChange("grid");
+              }}
               className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
                 viewMode === "grid"
                   ? "bg-gradient-to-r from-[#d4af37] to-[#b89225] text-[#0b0a08] shadow-sm font-bold"
@@ -125,7 +211,10 @@ export function Navbar({
               <span className="hidden sm:inline">Eksibisi</span>
             </button>
             <button
-              onClick={() => onViewModeChange("deck")}
+              onClick={() => {
+                setActiveMobileDestination("slide");
+                onViewModeChange("deck");
+              }}
               className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
                 viewMode === "deck"
                   ? "bg-gradient-to-r from-[#d4af37] to-[#b89225] text-[#0b0a08] shadow-sm font-bold"
@@ -170,6 +259,132 @@ export function Navbar({
           </div>
         </div>
       </div>
+
     </header>
+
+      <nav
+        aria-label="Navigasi utama"
+        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-[var(--card-border)] bg-[var(--card)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <button
+          type="button"
+          aria-current={
+            viewMode === "grid" && activeMobileDestination === "catalog"
+              ? "page"
+              : undefined
+          }
+          onClick={navigateToCatalog}
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+            viewMode === "grid" && activeMobileDestination === "catalog"
+              ? "text-[var(--gold)]"
+              : "text-[var(--text-secondary)]"
+          }`}
+        >
+          <BookOpen className="h-5 w-5" aria-hidden="true" />
+          <span>Katalog</span>
+        </button>
+        <button
+          type="button"
+          aria-current={
+            viewMode === "grid" && activeMobileDestination === "map"
+              ? "page"
+              : undefined
+          }
+          onClick={navigateToMap}
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+            viewMode === "grid" && activeMobileDestination === "map"
+              ? "text-[var(--gold)]"
+              : "text-[var(--text-secondary)]"
+          }`}
+        >
+          <MapPin className="h-5 w-5" aria-hidden="true" />
+          <span>Peta</span>
+        </button>
+        <button
+          type="button"
+          aria-current={viewMode === "deck" ? "page" : undefined}
+          onClick={navigateToSlides}
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+            viewMode === "deck"
+              ? "text-[var(--gold)]"
+              : "text-[var(--text-secondary)]"
+          }`}
+        >
+          <Layers className="h-5 w-5" aria-hidden="true" />
+          <span>Slide</span>
+        </button>
+        <button
+          type="button"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-more-menu"
+          aria-pressed={mobileMenuOpen}
+          onClick={() => {
+            setMobileMenuOpen((open) => !open);
+          }}
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+            mobileMenuOpen
+              ? "text-[var(--gold)]"
+              : "text-[var(--text-secondary)]"
+          }`}
+        >
+          {mobileMenuOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+          )}
+          <span>Lainnya</span>
+        </button>
+      </nav>
+
+      {mobileMenuOpen && (
+        <section
+          id="mobile-more-menu"
+          aria-label="Menu lainnya"
+          className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-50 space-y-4 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 shadow-2xl md:hidden"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">
+              Menu lainnya
+            </h2>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Tutup menu"
+              className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--card-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-[var(--text-secondary)]">
+              Tema tampilan
+            </span>
+            <ThemeSwitcher />
+          </div>
+          <div className="grid grid-cols-2 gap-2 border-t border-[var(--card-border)] pt-3">
+            {onOpenOverview && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setActiveMobileDestination("catalog");
+                  onOpenOverview();
+                }}
+                className="rounded-xl border border-[var(--card-border)] bg-[var(--card-subtle)] px-3 py-2.5 text-left text-xs text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+              >
+                Indeks cepat
+              </button>
+            )}
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-xl border border-[var(--card-border)] bg-[var(--card-subtle)] px-3 py-2.5 text-left text-xs text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+            >
+              Panel admin
+            </Link>
+          </div>
+        </section>
+      )}
+    </>
   );
 }

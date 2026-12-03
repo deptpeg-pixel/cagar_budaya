@@ -291,12 +291,12 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-[#0f0e0c] text-[#f2eee6] flex flex-col font-sans">
       {/* Admin Top Navigation */}
-      <header className="border-b border-[#2c2822] bg-[#141311]/90 backdrop-blur-md px-6 py-3.5 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <header className="border-b border-[#2c2822] bg-[#141311]/90 backdrop-blur-md px-3 sm:px-6 py-3 sm:py-3.5 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0 flex items-center gap-2 sm:gap-3">
             <Link
               href="/"
-              className="p-2 rounded-lg bg-[#1e1c18] hover:bg-[#2c2822] text-[#d1c7b7] hover:text-[#e6c875] border border-[#2c2822] transition-colors"
+              className="shrink-0 p-2 rounded-lg bg-[#1e1c18] hover:bg-[#2c2822] text-[#d1c7b7] hover:text-[#e6c875] border border-[#2c2822] transition-colors"
               title="Kembali ke Situs Publik"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -306,8 +306,8 @@ export default function AdminDashboardPage() {
               <div className="w-7 h-7 rounded-lg bg-[#c8a24a]/20 border border-[#c8a24a]/50 flex items-center justify-center text-[#e6c875]">
                 <ShieldCheck className="w-4 h-4" />
               </div>
-              <div>
-                <h1 className="text-sm font-semibold text-[#f2eee6] flex items-center gap-2">
+              <div className="min-w-0">
+                <h1 className="text-xs sm:text-sm font-semibold text-[#f2eee6] flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span>Panel Kelola Cagar Budaya</span>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#c8a24a]/20 text-[#e6c875] border border-[#c8a24a]/30">
                     ADMIN
@@ -321,21 +321,23 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             <ThemeSwitcher />
 
             <button
               onClick={() => setBigScreenOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#f3e5ab] to-[#d4af37] text-[#0b0a08] text-xs font-bold shadow-lg shadow-[#d4af37]/25 hover:brightness-110 flex items-center gap-1.5 transition-all cursor-pointer"
+              aria-label="Buka presentasi layar lebar"
+              className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#f3e5ab] to-[#d4af37] text-[#0b0a08] text-xs font-bold shadow-lg shadow-[#d4af37]/25 hover:brightness-110 flex items-center gap-1.5 transition-all cursor-pointer"
               title="Buka Mode Presentasi Layar Lebar (Big Screen Showcase)"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#0b0a08]" />
-              <span>⛶ Layar Lebar (Big Screen)</span>
+              <span className="hidden sm:inline">⛶ Layar Lebar (Big Screen)</span>
             </button>
 
             <button
               onClick={handleExportJSON}
-              className="px-3 py-1.5 rounded-lg border border-[#2c2822] bg-[#1a1815] hover:border-[#c8a24a] text-xs font-mono text-[#d1c7b7] hover:text-[#e6c875] flex items-center gap-1.5 transition-colors cursor-pointer"
+              aria-label="Unduh cadangan JSON"
+              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg border border-[#2c2822] bg-[#1a1815] hover:border-[#c8a24a] text-xs font-mono text-[#d1c7b7] hover:text-[#e6c875] flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Unduh Cadangan Seluruh Data sebagai JSON"
             >
               <Download className="w-3.5 h-3.5" />
@@ -344,7 +346,7 @@ export default function AdminDashboardPage() {
 
             <button
               onClick={handleLogout}
-              className="px-3 py-1.5 rounded-lg border border-red-900/50 bg-red-950/20 hover:bg-red-950/40 text-xs font-mono text-red-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg border border-red-900/50 bg-red-950/20 hover:bg-red-950/40 text-xs font-mono text-red-300 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Keluar</span>
@@ -375,26 +377,44 @@ export default function AdminDashboardPage() {
 
         {/* Top Summary Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
+          <div className="p-3 sm:p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
             <div className="text-[10px] font-mono text-[#8c8273] uppercase">Total Terdata</div>
-            <div className="text-2xl font-bold text-[#e6c875] mt-1">{items.length} Bangunan</div>
+            <div className="mt-1 flex items-baseline gap-1">
+              <span className="text-xl sm:text-2xl font-bold text-[#e6c875]">{items.length}</span>
+              <span className="text-[11px] sm:text-xs text-[#a89f91]">Bangunan</span>
+            </div>
           </div>
-          <div className="p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
+          <div className="p-3 sm:p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
             <div className="text-[10px] font-mono text-[#8c8273] uppercase">Status Nasional</div>
-            <div className="text-2xl font-bold text-[#c8a24a] mt-1">
-              {items.filter((b) => b.status === "Nasional").length} Bangunan
+            <div className="mt-1 flex items-baseline gap-1">
+              <span className="text-xl sm:text-2xl font-bold text-[#c8a24a]">
+                {items.filter((b) => b.status === "Nasional").length}
+              </span>
+              <span className="text-[11px] sm:text-xs text-[#a89f91]">Bangunan</span>
             </div>
           </div>
-          <div className="p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
+          <div className="p-3 sm:p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
             <div className="text-[10px] font-mono text-[#8c8273] uppercase">Titik Peta Terdaftar</div>
-            <div className="text-2xl font-bold text-[#5a94d6] mt-1">
-              {items.filter((b) => b.lat && b.lng).length} Titik
+            <div className="mt-1 flex items-baseline gap-1">
+              <span className="text-xl sm:text-2xl font-bold text-[#5a94d6]">
+                {items.filter(
+                  (b) =>
+                    b.lat !== null &&
+                    b.lng !== null &&
+                    Number.isFinite(b.lat) &&
+                    Number.isFinite(b.lng)
+                ).length}
+              </span>
+              <span className="text-[11px] sm:text-xs text-[#a89f91]">Titik</span>
             </div>
           </div>
-          <div className="p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
+          <div className="p-3 sm:p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
             <div className="text-[10px] font-mono text-[#8c8273] uppercase">Bangunan Berfoto</div>
-            <div className="text-2xl font-bold text-[#52b788] mt-1">
-              {items.filter((b) => b.fotos && b.fotos.length > 0).length} Bangunan
+            <div className="mt-1 flex items-baseline gap-1">
+              <span className="text-xl sm:text-2xl font-bold text-[#52b788]">
+                {items.filter((b) => b.fotos && b.fotos.length > 0).length}
+              </span>
+              <span className="text-[11px] sm:text-xs text-[#a89f91]">Bangunan</span>
             </div>
           </div>
         </div>
@@ -407,18 +427,20 @@ export default function AdminDashboardPage() {
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7d7568]" />
                 <input
                   type="text"
+                  aria-label="Cari inventaris berdasarkan nomor, nama, atau alamat"
                   placeholder="Cari nomor, nama jemaat, atau alamat..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-[#161512] border border-[#2c2822] focus:border-[#c8a24a] rounded-xl pl-9 pr-3 py-2 text-xs text-[#f2eee6] focus:outline-none"
+                  className="w-full min-h-11 bg-[#161512] border border-[#2c2822] focus:border-[#c8a24a] rounded-xl pl-9 pr-3 py-2 text-xs text-[#f2eee6] focus:outline-none"
                 />
               </div>
 
               {/* Status filter dropdown */}
               <select
+                aria-label="Filter status penetapan"
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="bg-[#161512] border border-[#2c2822] text-xs text-[#f2eee6] rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
+                className="min-h-11 bg-[#161512] border border-[#2c2822] text-xs text-[#f2eee6] rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
               >
                 <option value="Semua">Semua Status</option>
                 {STATUS_LIST.map((st) => (
@@ -428,16 +450,112 @@ export default function AdminDashboardPage() {
             </div>
 
             <button
+              type="button"
               onClick={handleOpenCreate}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#c8a24a] to-[#d4af37] text-[#11100e] text-xs font-semibold hover:brightness-110 shadow-lg shadow-[#c8a24a]/20 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-[#c8a24a] to-[#d4af37] text-[#11100e] text-xs font-semibold hover:brightness-110 shadow-lg shadow-[#c8a24a]/20 flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Bangunan Baru</span>
             </button>
           </div>
 
-          {/* Buildings Table */}
-          <div className="w-full overflow-x-auto border border-[#2c2822] rounded-xl bg-[#141311] shadow-xl">
+          {isLoading ? (
+            <div role="status" className="rounded-xl border border-[#2c2822] bg-[#141311] p-8 text-center text-sm text-[#a89f91]">
+              Memuat data inventaris...
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="rounded-xl border border-[#2c2822] bg-[#141311] p-6 text-center">
+              <p className="text-sm text-[#a89f91]">Tidak ada bangunan yang sesuai dengan pencarian atau filter.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setSelectedStatus("Semua");
+                }}
+                className="mt-3 rounded-lg border border-[#c8a24a]/40 px-3 py-2 text-xs text-[#e6c875] hover:bg-[#c8a24a]/10"
+              >
+                Hapus pencarian dan filter
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="space-y-3 md:hidden">
+                {filtered.map((b) => (
+                  <article
+                    key={b.id}
+                    className="rounded-xl border border-[#2c2822] bg-[#141311] p-4 shadow-lg"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#c8a24a]/40 bg-[#c8a24a]/10 font-mono text-sm font-bold text-[#e6c875]">
+                        {padNumber(b.no)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h2 className="min-w-0 flex-1 font-semibold text-[#f2eee6]">
+                            {b.nama}
+                          </h2>
+                          <span
+                            className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-mono ${getStatusBadgeClass(
+                              b.status
+                            )}`}
+                          >
+                            {b.status}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-[#a89f91]">
+                          {b.alamat || "Alamat belum tercatat"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#2c2822] pt-3">
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-mono uppercase text-[#786f61]">Didirikan</dt>
+                        <dd className="mt-0.5 truncate text-xs text-[#d1c7b7]">{b.didirikan || "—"}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-[10px] font-mono uppercase text-[#786f61]">Koordinat</dt>
+                        <dd className="mt-0.5 truncate font-mono text-xs text-[#d1c7b7]">
+                          {b.lat !== null && b.lng !== null && Number.isFinite(b.lat) && Number.isFinite(b.lng)
+                            ? `${b.lat.toFixed(3)}, ${b.lng.toFixed(3)}`
+                            : "Belum disetel"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-[10px] font-mono uppercase text-[#786f61]">Media</dt>
+                        <dd className="mt-0.5 text-xs text-[#d1c7b7]">{b.fotos?.length || 0} foto/video</dd>
+                      </div>
+                    </dl>
+
+                    <div className="mt-4 flex gap-2 border-t border-[#2c2822] pt-3">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(b)}
+                        aria-label={`Edit ${b.nama}`}
+                        className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#25221d] text-xs font-medium text-[#d1c7b7] hover:bg-[#c8a24a] hover:text-[#11100e]"
+                      >
+                        <Edit className="h-4 w-4" />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveItem(b);
+                          setDeleteModalOpen(true);
+                        }}
+                        aria-label={`Hapus ${b.nama}`}
+                        className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-[#25221d] text-xs font-medium text-[#d1c7b7] hover:bg-red-800 hover:text-white"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        Hapus
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden w-full overflow-x-auto rounded-xl border border-[#2c2822] bg-[#141311] shadow-xl md:block">
             <table className="w-full text-left text-xs border-collapse">
               <thead className="bg-[#1a1815] text-[#e6c875] border-b border-[#2c2822] font-mono text-[11px]">
                 <tr>
@@ -476,7 +594,7 @@ export default function AdminDashboardPage() {
                       {b.alamat || "—"}
                     </td>
                     <td className="py-3 px-3 font-mono text-[10px]">
-                      {b.lat && b.lng ? (
+                      {b.lat !== null && b.lng !== null && Number.isFinite(b.lat) && Number.isFinite(b.lng) ? (
                         <span className="text-[#52b788]">
                           {b.lat.toFixed(3)}, {b.lng.toFixed(3)}
                         </span>
@@ -517,6 +635,8 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
+            </>
+          )}
         </div>
       </main>
 

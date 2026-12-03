@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { 
   X, 
   ChevronLeft, 
@@ -33,47 +33,119 @@ export default function BuildingExhibitionModal({
   onSelectBuilding,
   onFocusOnMap,
 }: BuildingExhibitionModalProps) {
-  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
-  const [imgError, setImgError] = useState(false);
+  const [photoSelection, setPhotoSelection] = useState<{
+    buildingId: string;
+    index: number;
+  } | null>(null);
+  const activePhotoIdx =
+    photoSelection && building && photoSelection.buildingId === building.id
+      ? photoSelection.index
+      : 0;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  const onSelectBuildingRef = useRef(onSelectBuilding);
 
   useEffect(() => {
-    setActivePhotoIdx(0);
-    setImgError(false);
-  }, [building]);
+    onCloseRef.current = onClose;
+    onSelectBuildingRef.current = onSelectBuilding;
+  }, [onClose, onSelectBuilding]);
 
-  useEffect(() => {
-    if (!building) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") handleNextBuilding();
-      if (e.key === "ArrowLeft") handlePrevBuilding();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [building, allBuildings]);
-
-  if (!building) return null;
-
-  const currentIdx = allBuildings.findIndex((b) => b.id === building.id);
+  const currentIdx = building
+    ? allBuildings.findIndex((b) => b.id === building.id)
+    : -1;
   const prevBuilding =
     currentIdx > 0 ? allBuildings[currentIdx - 1] : allBuildings[allBuildings.length - 1];
   const nextBuilding =
-    currentIdx < allBuildings.length - 1 ? allBuildings[currentIdx + 1] : allBuildings[0];
+    currentIdx >= 0 && currentIdx < allBuildings.length - 1
+      ? allBuildings[currentIdx + 1]
+      : allBuildings[0];
 
   const handlePrevBuilding = () => {
-    if (prevBuilding) onSelectBuilding(prevBuilding);
+    if (prevBuilding) {
+      setPhotoSelection(null);
+      onSelectBuilding(prevBuilding);
+    }
   };
 
   const handleNextBuilding = () => {
-    if (nextBuilding) onSelectBuilding(nextBuilding);
+    if (nextBuilding) {
+      setPhotoSelection(null);
+      onSelectBuilding(nextBuilding);
+    }
   };
+
+  const handleClose = () => {
+    setPhotoSelection(null);
+    onClose();
+  };
+
+  useEffect(() => {
+    if (!building) return;
+    const buildingIndex = allBuildings.findIndex((item) => item.id === building.id);
+    const keyboardPrevBuilding =
+      buildingIndex > 0
+        ? allBuildings[buildingIndex - 1]
+        : allBuildings[allBuildings.length - 1];
+    const keyboardNextBuilding =
+      buildingIndex >= 0 && buildingIndex < allBuildings.length - 1
+        ? allBuildings[buildingIndex + 1]
+        : allBuildings[0];
+    const previousFocus = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setPhotoSelection(null);
+        onCloseRef.current();
+        return;
+      }
+      if (e.key === "ArrowRight" && keyboardNextBuilding) {
+        setPhotoSelection(null);
+        onSelectBuildingRef.current(keyboardNextBuilding);
+      }
+      if (e.key === "ArrowLeft" && keyboardPrevBuilding) {
+        setPhotoSelection(null);
+        onSelectBuildingRef.current(keyboardPrevBuilding);
+      }
+      if (e.key === "Tab") {
+        const focusableElements = dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusableElements?.length) return;
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        if (e.shiftKey && document.activeElement === firstElement) {
+          e.preventDefault();
+          lastElement.focus();
+        } else if (!e.shiftKey && document.activeElement === lastElement) {
+          e.preventDefault();
+          firstElement.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [building, allBuildings]);
+
+  if (!building) return null;
 
   const fotos = building.fotos || [];
   const currentPhoto = fotos[activePhotoIdx] || fotos[0];
   const statusColor = getStatusColor(building.status);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl p-3 sm:p-6 overflow-y-auto animate-fade-in">
+    <div className="fixed inset-0 z-[60] flex items-stretch sm:items-center justify-center bg-black/90 backdrop-blur-xl p-0 sm:p-6 overflow-hidden animate-fade-in">
       {/* Ambient Background Glow */}
       <div
         className="pointer-events-none fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full blur-[160px] opacity-20"
@@ -81,36 +153,47 @@ export default function BuildingExhibitionModal({
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-5xl bg-[#11100d] border border-[#322c23] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="building-exhibition-title"
+        tabIndex={-1}
+        className="relative w-full max-w-5xl h-[100dvh] sm:h-auto max-h-[100dvh] sm:max-h-[92vh] bg-[#11100d] border-0 sm:border border-[#322c23] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+      >
         {/* Top Bar */}
-        <div className="px-6 py-4 border-b border-[#25211a] bg-[#15130f]/90 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-xs font-mono font-bold text-[#f3e5ab]">
-              MONUMEN #{padNumber(building.no)}
+        <div className="shrink-0 px-3 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-4 border-b border-[#25211a] bg-[#15130f]/95 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="min-w-0 flex items-center gap-1.5 sm:gap-3">
+            <span className="px-2.5 sm:px-3 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[10px] sm:text-xs font-mono font-bold text-[#f3e5ab] whitespace-nowrap">
+              <span className="sm:hidden">#{padNumber(building.no)}</span>
+              <span className="hidden sm:inline">MONUMEN #{padNumber(building.no)}</span>
             </span>
             <span
-              className={`px-3 py-1 rounded-full text-xs font-mono border font-semibold ${getStatusBadgeClass(
+              className={`px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-mono border font-semibold whitespace-nowrap ${getStatusBadgeClass(
                 building.status
               )}`}
             >
-              ✦ Status {building.status}
+              ✦ {building.status}
             </span>
           </div>
 
           <button
-            onClick={onClose}
-            className="p-2 rounded-full bg-[#181612] hover:bg-[#d4af37] text-[#d1c7b7] hover:text-[#0b0a08] border border-[#2c271f] transition-all cursor-pointer"
-            title="Tutup Eksibisi (Esc)"
+            ref={closeButtonRef}
+            type="button"
+            onClick={handleClose}
+            aria-label="Tutup detail bangunan"
+            title="Tutup detail (Esc)"
+            className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full bg-[#181612] hover:bg-[#d4af37] text-[#d1c7b7] hover:text-[#0b0a08] border border-[#2c271f] transition-all cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Main Exhibition Content */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 pb-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start">
           {/* Left Column: Monumental Arch Frame */}
           <div className="lg:col-span-5 space-y-3">
-            <div className="relative w-full aspect-[4/4.6] arch-frame gold-glow-animated overflow-hidden group">
+            <div className="relative w-full aspect-[16/10] sm:aspect-[4/4.6] arch-frame gold-glow-animated overflow-hidden group">
               <ArchImage
                 src={currentPhoto?.src}
                 title={building.nama}
@@ -137,17 +220,19 @@ export default function BuildingExhibitionModal({
 
             {/* Thumbnail Selector if Multiple Photos */}
             {fotos.length > 1 && (
-              <div className="flex items-center justify-center gap-2 pt-1">
+            <div className="flex items-center justify-start sm:justify-center gap-2 pt-1 overflow-x-auto pb-1">
                 {fotos.map((f, idx) => {
                   const isVid = /\.(mp4|webm|mov|mkv)$/i.test(f.src);
                   return (
                   <button
                     key={idx}
+                  type="button"
                     onClick={() => {
-                      setActivePhotoIdx(idx);
-                      setImgError(false);
+                      setPhotoSelection({ buildingId: building.id, index: idx });
                     }}
-                    className={`w-16 h-12 rounded-lg overflow-hidden border-2 transition-all cursor-pointer relative bg-black ${
+                  aria-label={`Tampilkan ${isVid ? "video" : "foto"} ${idx + 1} dari ${fotos.length}`}
+                  aria-pressed={idx === activePhotoIdx}
+                  className={`w-16 h-12 shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer relative bg-black ${
                       idx === activePhotoIdx
                         ? "border-[#d4af37] scale-105 shadow-md"
                         : "border-[#2a251d] opacity-60 hover:opacity-100"
@@ -174,7 +259,7 @@ export default function BuildingExhibitionModal({
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>ARSIP WARISAN ARSITEKTUR GPIB</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#f5f2eb] leading-tight">
+              <h2 id="building-exhibition-title" className="text-2xl sm:text-4xl font-serif font-bold text-[#f5f2eb] leading-tight">
                 {building.nama}
               </h2>
             </div>
@@ -238,14 +323,14 @@ export default function BuildingExhibitionModal({
 
             {/* Location & Interactive Map Links */}
             <div className="p-5 rounded-2xl border border-[#2e2920] bg-[#161410] space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-[#d4af37] flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5" />
                   <span>Lokasi & Koordinat Geografis</span>
                 </span>
                 {building.lat && building.lng && (
                   <span className="text-[11px] font-mono text-[#52b788] flex items-center gap-1 font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-[#52b788] animate-ping" />
+                    <span className="w-2 h-2 rounded-full bg-[#52b788]" />
                     {building.lat.toFixed(4)}, {building.lng.toFixed(4)}
                   </span>
                 )}
@@ -260,7 +345,7 @@ export default function BuildingExhibitionModal({
                   <button
                     onClick={() => {
                       onFocusOnMap(building.id);
-                      onClose();
+                      handleClose();
                     }}
                     className="px-4 py-2 rounded-xl bg-[#d4af37] text-[#0b0a08] font-semibold text-xs hover:brightness-110 flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-[#d4af37]/20"
                   >
@@ -286,16 +371,18 @@ export default function BuildingExhibitionModal({
         </div>
 
         {/* Bottom Footer Navigation between Monuments */}
-        <div className="px-6 py-4 border-t border-[#25211a] bg-[#14120e] flex items-center justify-between gap-4">
+        <div className="shrink-0 px-3 sm:px-6 pt-3 sm:py-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-[#25211a] bg-[#14120e] flex items-center justify-between gap-2 sm:gap-4">
           <button
+            type="button"
             onClick={handlePrevBuilding}
-            className="px-4 py-2 rounded-xl border border-[#2e2920] bg-[#12110e] hover:border-[#d4af37] text-xs text-[#d1c7b7] hover:text-[#f3e5ab] flex items-center gap-2 transition-all cursor-pointer"
+            className="min-w-0 flex-1 px-2 sm:px-4 py-2 rounded-xl border border-[#2e2920] bg-[#12110e] hover:border-[#d4af37] text-xs text-[#d1c7b7] hover:text-[#f3e5ab] flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 text-[#d4af37]" />
-            <div className="text-left">
+            <div className="min-w-0 text-left">
               <div className="text-[9px] font-mono text-[#786f61] uppercase">Sebelumnya</div>
-              <div className="font-semibold text-[#f5f2eb] truncate max-w-[140px] sm:max-w-[200px]">
-                #{padNumber(prevBuilding.no)} {prevBuilding.nama}
+              <div className="font-semibold text-[#f5f2eb] truncate">
+                <span className="sm:hidden">#{padNumber(prevBuilding.no)}</span>
+                <span className="hidden sm:inline">#{padNumber(prevBuilding.no)} {prevBuilding.nama}</span>
               </div>
             </div>
           </button>
@@ -306,13 +393,15 @@ export default function BuildingExhibitionModal({
           </div>
 
           <button
+            type="button"
             onClick={handleNextBuilding}
-            className="px-4 py-2 rounded-xl border border-[#2e2920] bg-[#12110e] hover:border-[#d4af37] text-xs text-[#d1c7b7] hover:text-[#f3e5ab] flex items-center gap-2 transition-all cursor-pointer"
+            className="min-w-0 flex-1 px-2 sm:px-4 py-2 rounded-xl border border-[#2e2920] bg-[#12110e] hover:border-[#d4af37] text-xs text-[#d1c7b7] hover:text-[#f3e5ab] flex items-center justify-end gap-1.5 sm:gap-2 transition-all cursor-pointer"
           >
-            <div className="text-right">
+            <div className="min-w-0 text-right">
               <div className="text-[9px] font-mono text-[#786f61] uppercase">Berikutnya</div>
-              <div className="font-semibold text-[#f5f2eb] truncate max-w-[140px] sm:max-w-[200px]">
-                #{padNumber(nextBuilding.no)} {nextBuilding.nama}
+              <div className="font-semibold text-[#f5f2eb] truncate">
+                <span className="sm:hidden">#{padNumber(nextBuilding.no)}</span>
+                <span className="hidden sm:inline">#{padNumber(nextBuilding.no)} {nextBuilding.nama}</span>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[#d4af37]" />

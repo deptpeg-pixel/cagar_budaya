@@ -72,7 +72,7 @@ export default function HomePage() {
       />
 
       {/* Main View Mode Content */}
-      <div className="flex-1">
+      <div className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         {viewMode === "grid" ? (
           <CatalogView
             items={items}
