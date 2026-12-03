@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { 
   Search, 
   MapPin, 
@@ -14,7 +15,8 @@ import {
   ChevronRight,
   BookOpen,
   Eye,
-  RotateCcw
+  RotateCcw,
+  ExternalLink
 } from "lucide-react";
 import { CagarBudayaItem, CagarBudayaStatus } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
@@ -1075,37 +1077,140 @@ export default function CatalogView({
       </section>
 
       {/* ==================== 6. LUXURY EDITORIAL FOOTER ==================== */}
-      <footer className="border-t border-outline bg-canvas py-12 px-4 sm:px-6 lg:px-8 mt-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/40 flex items-center justify-center text-accent-strong">
-                <Award className="w-4 h-4 text-accent" />
+      <footer className="border-t border-outline bg-surface/50 pt-12 pb-24 md:pb-10 px-4 sm:px-6 lg:px-8 mt-10">
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10">
+            {/* Column 1: Brand & Official GPIB Portal */}
+            <div className="md:col-span-5 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-accent/15 border border-accent/40 flex items-center justify-center text-accent-strong shrink-0">
+                  <Award className="w-4 h-4 text-accent" />
+                </div>
+                <span className="font-serif font-bold text-base tracking-wider text-ink">
+                  CAGAR BUDAYA · GPIB
+                </span>
               </div>
-              <span className="font-serif font-bold text-base tracking-wider text-ink">
-                CAGAR BUDAYA · GPIB
-              </span>
+              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed max-w-md">
+                Pelestarian dan inventarisasi resmi gedung gereja bersejarah Gereja
+                Protestan di Indonesia bagian Barat (GPIB) sebagai warisan iman,
+                sejarah kota, dan arsitektur bangsa.
+              </p>
+              <div>
+                <a
+                  href="https://gpib.or.id/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-semibold text-accent-strong transition-colors"
+                >
+                  <span>Situs Resmi GPIB (gpib.or.id)</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
             </div>
-            <p className="text-xs text-ink-muted max-w-md">
-              Pelestarian dan inventarisasi resmi gedung gereja bersejarah Gereja
-              Protestan di Indonesia bagian Barat sebagai warisan budaya bangsa.
-            </p>
+
+            {/* Column 2: Explore Archive */}
+            <div className="md:col-span-3 space-y-3">
+              <h3 className="text-[11px] font-mono uppercase tracking-widest text-accent font-semibold">
+                Jelajah Arsip
+              </h3>
+              <ul className="space-y-2.5 text-xs text-ink-secondary">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("katalog-kurasi")}
+                    className="hover:text-accent-strong transition-colors cursor-pointer"
+                  >
+                    Daftar Situs Cagar Budaya
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("peta-nusantara")}
+                    className="hover:text-accent-strong transition-colors cursor-pointer"
+                  >
+                    Peta Sebaran Nusantara
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDeckAt(1)}
+                    className="hover:text-accent-strong transition-colors cursor-pointer"
+                  >
+                    Tur Sejarah (Mode Presentasi)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    className="hover:text-accent-strong transition-colors cursor-pointer"
+                  >
+                    ↑ Kembali ke Atas
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Governance & Policies */}
+            <div className="md:col-span-4 space-y-3">
+              <h3 className="text-[11px] font-mono uppercase tracking-widest text-accent font-semibold">
+                Informasi &amp; Kebijakan
+              </h3>
+              <ul className="space-y-2.5 text-xs text-ink-secondary">
+                <li>
+                  <Link
+                    href="/kebijakan-privasi"
+                    className="hover:text-accent-strong transition-colors"
+                  >
+                    Kebijakan Privasi
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/ketentuan-arsip"
+                    className="hover:text-accent-strong transition-colors"
+                  >
+                    Ketentuan &amp; Hak Cipta Arsip
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/sumber-data"
+                    className="hover:text-accent-strong transition-colors"
+                  >
+                    Sumber Data &amp; Standar SK
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href="https://gpib.or.id/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 hover:text-accent-strong transition-colors"
+                  >
+                    <span>Portal Majelis Sinode GPIB</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary">
-            <button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="hover:text-accent-strong cursor-pointer"
+          {/* Bottom Legal Bar */}
+          <div className="pt-6 border-t border-outline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] font-mono text-ink-muted">
+            <span>
+              © {new Date().getFullYear()} Cagar Budaya GPIB · Gereja Protestan di Indonesia bagian Barat
+            </span>
+            <a
+              href="https://gpib.or.id/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-accent-strong transition-colors"
             >
-              ↑ Kembali ke Atas
-            </button>
-            <span>•</span>
-            <button
-              onClick={() => onOpenDeckAt(1)}
-              className="hover:text-accent-strong cursor-pointer"
-            >
-              Mode Slide Deck
-            </button>
+              gpib.or.id
+            </a>
           </div>
         </div>
       </footer>
