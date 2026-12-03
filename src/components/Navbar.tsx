@@ -14,6 +14,7 @@ import {
   MoreHorizontal,
   X,
   Home,
+  MonitorPlay,
 } from "lucide-react";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
@@ -297,19 +298,6 @@ export function Navbar({
               Beranda
             </button>
             <button
-              onClick={navigateToSlides}
-              aria-pressed={viewMode === "deck"}
-              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer whitespace-nowrap ${
-                viewMode === "deck"
-                  ? "bg-accent/15 text-accent font-bold"
-                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
-              }`}
-              title="Jelajahi Tur Sejarah dalam mode slide kuratorial"
-            >
-              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-              Tur Sejarah
-            </button>
-            <button
               onClick={navigateToSites}
               aria-pressed={viewMode === "grid" && activeMobileDestination === "sites"}
               className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer whitespace-nowrap ${
@@ -339,6 +327,26 @@ export function Navbar({
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() =>
+              viewMode === "deck" ? navigateToHome() : navigateToSlides()
+            }
+            aria-label="Tur Sejarah (Mode Presentasi)"
+            aria-pressed={viewMode === "deck"}
+            title={
+              viewMode === "deck"
+                ? "Keluar dari Mode Presentasi Tur Sejarah"
+                : "Putar Tur Sejarah (Mode Presentasi)"
+            }
+            className={`min-h-10 min-w-10 inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+              viewMode === "deck"
+                ? "border-accent bg-accent/15 text-accent"
+                : "border-transparent text-ink-secondary hover:bg-surface-raised hover:text-ink"
+            }`}
+          >
+            <MonitorPlay className="h-4 w-4" aria-hidden="true" />
+          </button>
           <ThemeSwitcher />
           {!appInstalled && (
             <button
