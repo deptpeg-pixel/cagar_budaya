@@ -586,11 +586,11 @@ export default function DeckView({
                       {b.alamat || "Alamat belum tercatat lengkap"}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-outline">
+                    <div className="space-y-2.5 pt-2 border-t border-outline">
                       <div className="font-mono text-[11px] text-ink-muted">
                         {b.lat && b.lng ? `${b.lat}, ${b.lng}` : "Koordinat belum disetel"}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         {b.lat && b.lng && (
                           <>
                             <button
@@ -599,19 +599,20 @@ export default function DeckView({
                                 setFocusedBuildingId(b.id);
                                 onSlideChange(items.length + 1); // Jump to map slide
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-status-provincial/15 hover:bg-status-provincial/25 text-status-provincial-strong border border-status-provincial/40 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                              className="col-span-2 sm:col-span-1 min-h-9 px-3 py-1.5 rounded-lg bg-status-provincial/15 hover:bg-status-provincial/25 text-status-provincial-strong border border-status-provincial/40 text-xs font-mono flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                             >
-                              <MapPin className="w-3 h-3" />
-                              <span>Lihat di Peta Sebaran</span>
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              <span className="sm:hidden">Lihat di Peta Sebaran</span>
+                              <span className="hidden sm:inline">Peta Sebaran</span>
                             </button>
                             <a
                               href={`https://www.google.com/maps?q=${b.lat},${b.lng}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="px-3 py-1.5 rounded-lg border border-outline bg-surface-raised hover:border-accent text-ink text-xs font-mono flex items-center gap-1.5 transition-colors"
+                              className="min-h-9 px-3 py-1.5 rounded-lg border border-outline bg-surface-raised hover:border-accent text-ink text-xs font-mono flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                             >
-                              <ExternalLink className="w-3 h-3" />
-                              <span>Buka Google Maps</span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span>Google Maps</span>
                             </a>
                           </>
                         )}
@@ -626,10 +627,13 @@ export default function DeckView({
                               "noopener,noreferrer"
                             );
                           }}
-                          className="px-3 py-1.5 rounded-lg border border-outline bg-surface-raised hover:border-accent text-ink text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className={`${
+                            b.lat && b.lng ? "" : "col-span-2 sm:col-span-1"
+                          } min-h-9 px-3 py-1.5 rounded-lg border border-status-city/40 bg-status-city/10 hover:bg-status-city/20 text-status-city-strong text-xs font-mono flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap`}
                         >
-                          <Share2 className="w-3 h-3 text-accent" />
-                          <span>Bagikan WhatsApp</span>
+                          <Share2 className="w-3 h-3 shrink-0" />
+                          <span className="sm:hidden">WhatsApp</span>
+                          <span className="hidden sm:inline">Bagikan WA</span>
                         </button>
                       </div>
                     </div>

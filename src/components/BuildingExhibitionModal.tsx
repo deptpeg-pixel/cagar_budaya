@@ -363,17 +363,19 @@ export default function BuildingExhibitionModal({
                 {building.alamat || "Alamat lengkap terdaftar dalam inventaris GPIB"}
               </p>
 
-              <div className="pt-2 flex flex-wrap items-center gap-2.5">
+              <div className="pt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {building.lat && building.lng && onFocusOnMap && (
                   <button
+                    type="button"
                     onClick={() => {
                       onFocusOnMap(building.id);
                       handleClose();
                     }}
-                    className="px-4 py-2 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:brightness-110 flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-accent/20"
+                    className="col-span-2 sm:col-span-1 min-h-10 px-3 py-2 rounded-xl bg-accent text-accent-contrast font-semibold text-xs hover:brightness-110 flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-accent/20 whitespace-nowrap"
                   >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>Sorot di Peta Nusantara</span>
+                    <Compass className="w-3.5 h-3.5 shrink-0" />
+                    <span className="sm:hidden">Sorot di Peta Nusantara</span>
+                    <span className="hidden sm:inline">Peta Nusantara</span>
                   </button>
                 )}
 
@@ -382,10 +384,10 @@ export default function BuildingExhibitionModal({
                     href={`https://www.google.com/maps/search/?api=1&query=${building.lat},${building.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-xl border border-outline bg-surface hover:border-accent text-ink-secondary hover:text-accent-strong text-xs flex items-center gap-1.5 transition-colors"
+                    className="min-h-10 px-3 py-2 rounded-xl border border-outline bg-surface hover:border-accent text-ink-secondary hover:text-accent-strong text-xs flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Buka Google Maps</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>Google Maps</span>
                   </a>
                 )}
 
@@ -393,10 +395,13 @@ export default function BuildingExhibitionModal({
                   href={whatsappShareHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl border border-status-city/40 bg-status-city/10 hover:bg-status-city/20 text-status-city-strong text-xs font-medium flex items-center gap-1.5 transition-colors"
+                  className={`${
+                    building.lat && building.lng ? "" : "col-span-2 sm:col-span-1"
+                  } min-h-10 px-3 py-2 rounded-xl border border-status-city/40 bg-status-city/10 hover:bg-status-city/20 text-status-city-strong text-xs font-medium flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap`}
                 >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Bagikan WhatsApp</span>
+                  <Share2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="sm:hidden">WhatsApp</span>
+                  <span className="hidden sm:inline">Bagikan WA</span>
                 </a>
               </div>
             </div>
