@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Award, ExternalLink, X } from "lucide-react";
 
 export type PolicySlug = "privasi" | "ketentuan" | "sumber";
@@ -33,16 +32,6 @@ export default function PolicyPageShell({
   lastUpdated,
   children,
 }: PolicyPageShellProps) {
-  const router = useRouter();
-
-  const handleClose = () => {
-    if (typeof window !== "undefined" && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push("/");
-    }
-  };
-
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans">
       {/* Sticky Header: Title & Close Button */}
@@ -57,15 +46,14 @@ export default function PolicyPageShell({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Tutup dan kembali"
+          <Link
+            href="/"
+            aria-label="Tutup dan kembali ke beranda"
             title="Tutup (kembali ke beranda)"
-            className="shrink-0 w-10 h-10 rounded-xl border border-outline bg-surface-raised hover:border-accent text-ink-secondary hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+            className="shrink-0 w-10 h-10 rounded-xl border border-outline bg-surface-raised hover:border-accent text-ink-secondary hover:text-ink flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />
-          </button>
+          </Link>
         </div>
 
         {/* Policy Cross-Navigation */}
@@ -79,6 +67,7 @@ export default function PolicyPageShell({
               <Link
                 key={tab.slug}
                 href={tab.href}
+                replace
                 aria-current={isActive ? "page" : undefined}
                 className={`whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   isActive
