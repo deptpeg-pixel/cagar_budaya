@@ -53,7 +53,7 @@ export default function KebijakanPrivasiPage() {
             rel="noopener noreferrer"
             className="text-accent-strong hover:underline"
           >
-            gpib.or.id
+            Portal Resmi GPIB
           </a>
           . Saat Anda membuka tautan atau peta eksternal tersebut, kebijakan
           privasi masing-masing penyedia layanan berlaku.

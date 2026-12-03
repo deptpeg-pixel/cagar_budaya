@@ -126,7 +126,7 @@ export default function PolicyPageShell({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-accent-strong hover:underline"
             >
-              <span>Portal Resmi GPIB (gpib.or.id)</span>
+              <span>Portal Resmi GPIB</span>
               <ExternalLink className="w-3 h-3" />
             </a>
             <Link href="/" className="hover:text-ink underline-offset-4 hover:underline">

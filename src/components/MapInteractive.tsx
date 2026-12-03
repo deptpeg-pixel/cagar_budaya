@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type * as Leaflet from "leaflet";
+import { RotateCcw } from "lucide-react";
 import { CagarBudayaItem } from "@/lib/types";
 import { getStatusColor } from "@/lib/utils";
 
@@ -291,11 +292,40 @@ export default function MapInteractive({
     }
   }, [focusedBuildingId]);
 
+  const handleResetMap = () => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
+    map.closePopup();
+    const latLngs: [number, number][] = items
+      .filter(
+        (b) => b.lat !== null && b.lng !== null && !isNaN(b.lat) && !isNaN(b.lng)
+      )
+      .map((b) => [b.lat as number, b.lng as number]);
+
+    if (latLngs.length > 0) {
+      map.fitBounds(latLngs, { padding: [40, 40], animate: true });
+    } else {
+      map.setView([-2.5489, 118.0149], zoomLevel, { animate: true });
+    }
+  };
+
   return (
     <div
       style={{ minHeight: height === "100%" ? "500px" : height }}
       className={`relative w-full h-full rounded-xl overflow-hidden border border-outline bg-surface ${className}`}
     >
+      <button
+        type="button"
+        onClick={handleResetMap}
+        title="Kembalikan tampilan ke seluruh titik Nusantara"
+        aria-label="Reset tampilan peta ke seluruh Nusantara"
+        className="absolute top-3 right-3 z-[450] px-2.5 py-1.5 rounded-lg border border-outline bg-surface/95 hover:border-accent text-ink hover:text-accent-strong text-[11px] font-mono shadow-lg backdrop-blur-md flex items-center gap-1.5 transition-colors cursor-pointer"
+      >
+        <RotateCcw className="w-3.5 h-3.5 text-accent shrink-0" />
+        <span>Reset Peta</span>
+      </button>
+
       <div
         ref={mapContainerRef}
         style={{

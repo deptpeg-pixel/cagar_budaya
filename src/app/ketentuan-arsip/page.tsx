@@ -55,7 +55,7 @@ export default function KetentuanArsipPage() {
             rel="noopener noreferrer"
             className="text-accent-strong hover:underline"
           >
-            gpib.or.id
+            Portal Resmi GPIB
           </a>
           .
         </p>

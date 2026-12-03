@@ -1102,7 +1102,7 @@ export default function CatalogView({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-semibold text-accent-strong transition-colors"
                 >
-                  <span>Situs Resmi GPIB (gpib.or.id)</span>
+                  <span>Situs Resmi GPIB</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>

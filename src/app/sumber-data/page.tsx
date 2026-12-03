@@ -66,7 +66,7 @@ export default function SumberDataPage() {
             rel="noopener noreferrer"
             className="text-accent-strong hover:underline"
           >
-            https://gpib.or.id/
+            portal resmi GPIB
           </a>
           .
         </p>
