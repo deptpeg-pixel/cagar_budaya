@@ -201,17 +201,10 @@ export default function DeckView({
               <div className="pt-2 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => onSlideChange(items.length > 0 ? 3 : 1)}
-                  className="px-5 py-2.5 rounded-xl bg-accent text-accent-contrast font-semibold text-xs sm:text-sm hover:brightness-110 shadow-lg shadow-accent/20 flex items-center gap-2 transition-all cursor-pointer"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>Mulai Tur Bangunan ➔</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => onSlideChange(1)}
                   className="px-4 py-2.5 rounded-xl border border-outline bg-surface hover:border-accent text-ink text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
                 >
+                  <BookOpen className="w-4 h-4 text-accent" />
                   <span>Daftar Isi Tabel</span>
                 </button>
                 <button
