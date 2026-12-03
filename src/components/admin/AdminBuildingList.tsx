@@ -1,8 +1,35 @@
 "use client";
 
-import { Archive, ChevronRight, Edit, RotateCcw } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  Archive,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronRight,
+  Edit,
+  RotateCcw,
+} from "lucide-react";
 import { CagarBudayaItem } from "@/lib/types";
+import { extractFoundedYear } from "@/lib/heritage-helpers";
 import { getStatusBadgeClass, padNumber } from "@/lib/utils";
+
+type SortKey =
+  | "no"
+  | "nama"
+  | "didirikan"
+  | "status"
+  | "alamat"
+  | "koordinat"
+  | "foto";
+type SortDir = "asc" | "desc";
+
+const STATUS_RANK: Record<string, number> = {
+  Nasional: 1,
+  Provinsi: 2,
+  Kota: 3,
+  Kabupaten: 4,
+};
 
 interface AdminBuildingListProps {
   items: CagarBudayaItem[];
@@ -13,9 +40,9 @@ interface AdminBuildingListProps {
 }
 
 /**
- * Responsive building inventory list:
+ * Responsive building inventory list with sortable desktop column headers:
  * - Mobile: Compact clickable rows opening the detail modal
- * - Desktop: Full table with clickable rows and quick action buttons
+ * - Desktop: Full sortable table with clickable rows and quick action buttons
  */
 export default function AdminBuildingList({
   items,
@@ -24,11 +51,83 @@ export default function AdminBuildingList({
   onArchive,
   onRestore,
 }: AdminBuildingListProps) {
+  const [sortKey, setSortKey] = useState<SortKey>("no");
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+  };
+
+  const sortedItems = useMemo(() => {
+    const dir = sortDir === "asc" ? 1 : -1;
+    return [...items].sort((a, b) => {
+      switch (sortKey) {
+        case "no":
+          return (a.no - b.no) * dir;
+        case "nama":
+          return a.nama.localeCompare(b.nama, "id") * dir;
+        case "didirikan": {
+          const ya = a.tahunDidirikan ?? extractFoundedYear(a.didirikan) ?? 9999;
+          const yb = b.tahunDidirikan ?? extractFoundedYear(b.didirikan) ?? 9999;
+          return (ya - yb) * dir;
+        }
+        case "status": {
+          const ra = STATUS_RANK[a.status] ?? 99;
+          const rb = STATUS_RANK[b.status] ?? 99;
+          return (ra - rb) * dir;
+        }
+        case "alamat":
+          return (a.alamat || "").localeCompare(b.alamat || "", "id") * dir;
+        case "koordinat": {
+          const hasA = a.lat !== null && a.lng !== null ? 1 : 0;
+          const hasB = b.lat !== null && b.lng !== null ? 1 : 0;
+          if (hasA !== hasB) return (hasB - hasA) * dir;
+          return ((a.lat ?? 0) - (b.lat ?? 0)) * dir;
+        }
+        case "foto":
+          return ((a.fotos?.length || 0) - (b.fotos?.length || 0)) * dir;
+        default:
+          return 0;
+      }
+    });
+  }, [items, sortKey, sortDir]);
+
+  const renderSortIcon = (key: SortKey) => {
+    if (sortKey !== key) {
+      return <ArrowUpDown className="w-3 h-3 opacity-45 shrink-0" />;
+    }
+    return sortDir === "asc" ? (
+      <ArrowUp className="w-3 h-3 text-accent shrink-0" />
+    ) : (
+      <ArrowDown className="w-3 h-3 text-accent shrink-0" />
+    );
+  };
+
+  const columns: {
+    key: SortKey;
+    label: string;
+    align?: "center" | "left";
+    widthClass?: string;
+  }[] = [
+    { key: "no", label: "No", align: "center", widthClass: "w-14" },
+    { key: "nama", label: "Nama Bangunan / Jemaat" },
+    { key: "didirikan", label: "Didirikan" },
+    { key: "status", label: "Status" },
+    { key: "alamat", label: "Alamat" },
+    { key: "koordinat", label: "Koordinat" },
+    { key: "foto", label: "Foto", align: "center" },
+  ];
+
   return (
     <>
       {/* Mobile Compact List */}
       <div className="divide-y divide-outline overflow-hidden rounded-xl border border-outline bg-surface shadow-lg md:hidden">
-        {items.map((b) => (
+        {sortedItems.map((b) => (
           <button
             key={b.id}
             type="button"
@@ -67,18 +166,37 @@ export default function AdminBuildingList({
         <table className="w-full text-left text-xs border-collapse">
           <thead className="bg-surface text-accent-strong border-b border-outline font-mono text-[11px]">
             <tr>
-              <th className="py-3 px-3 w-12 text-center">No</th>
-              <th className="py-3 px-3">Nama Bangunan / Jemaat</th>
-              <th className="py-3 px-3">Didirikan</th>
-              <th className="py-3 px-3">Status</th>
-              <th className="py-3 px-3">Alamat</th>
-              <th className="py-3 px-3">Koordinat</th>
-              <th className="py-3 px-3 text-center">Foto</th>
-              <th className="py-3 px-3 text-center">Aksi</th>
+              {columns.map((col) => (
+                <th
+                  key={col.key}
+                  aria-sort={
+                    sortKey === col.key
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                  className={`py-2.5 px-3 ${col.widthClass || ""} ${
+                    col.align === "center" ? "text-center" : ""
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSort(col.key)}
+                    className={`inline-flex items-center gap-1.5 hover:text-accent transition-colors cursor-pointer ${
+                      col.align === "center" ? "justify-center w-full" : ""
+                    } ${sortKey === col.key ? "text-accent font-bold" : ""}`}
+                  >
+                    <span>{col.label}</span>
+                    {renderSortIcon(col.key)}
+                  </button>
+                </th>
+              ))}
+              <th className="py-2.5 px-3 text-center">Aksi</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline">
-            {items.map((b) => (
+            {sortedItems.map((b) => (
               <tr
                 key={b.id}
                 onClick={() => onSelect(b)}
