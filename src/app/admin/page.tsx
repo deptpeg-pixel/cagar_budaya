@@ -2,26 +2,20 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
-  ShieldCheck,
-  LogOut,
   Plus,
   Search,
-  Download,
-  ArrowLeft,
   CheckCircle,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 import BigScreenPresentation from "@/components/admin/BigScreenPresentation";
+import AdminNavShell from "@/components/admin/AdminNavShell";
 import AdminStatsGrid from "@/components/admin/AdminStatsGrid";
 import AdminBuildingList from "@/components/admin/AdminBuildingList";
 import AdminBuildingFormModal, {
   AdminFormTab,
 } from "@/components/admin/AdminBuildingFormModal";
 import AdminDeleteModal from "@/components/admin/AdminDeleteModal";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import {
   CagarBudayaItem,
   CagarBudayaStatus,
@@ -34,7 +28,6 @@ import {
   uploadBangunanMediaBatch,
 } from "@/lib/supabase/service";
 import { extractFoundedYear, STATUS_LIST } from "@/lib/heritage-helpers";
-import { typography } from "@/lib/design-tokens/typography";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 
 export default function AdminDashboardPage() {
@@ -324,79 +317,29 @@ export default function AdminDashboardPage() {
   }, [items, selectedStatus, search]);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans">
-      {/* Admin Top Navigation */}
-      <header className="border-b border-outline bg-surface/90 backdrop-blur-md px-3 sm:px-6 py-3 sm:py-3.5 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-          <div className="min-w-0 flex items-center gap-2 sm:gap-3">
-            <Link
-              href="/"
-              className="shrink-0 p-2 rounded-lg bg-surface-raised hover:bg-surface-raised text-ink-secondary hover:text-accent-strong border border-outline transition-colors"
-              title="Kembali ke Situs Publik"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-accent/20 border border-accent/50 flex items-center justify-center text-accent-strong">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-xs sm:text-sm font-semibold text-ink flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span>Panel Kelola Cagar Budaya</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-accent/20 text-accent-strong border border-accent/30">
-                    ADMIN
-                  </span>
-                </h1>
-                <p
-                  className={`${typography.styles.eyebrow} text-status-city flex items-center gap-1`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse" />
-                  <span>Supabase Cloud &amp; Storage Aktif</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-            <ThemeSwitcher />
-
-            <button
-              type="button"
-              onClick={() => setBigScreenOpen(true)}
-              aria-label="Buka presentasi layar lebar"
-              className="px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl bg-gradient-to-r from-accent via-accent-strong to-accent text-accent-contrast text-xs font-bold shadow-lg shadow-accent/25 hover:brightness-110 flex items-center gap-1.5 transition-all cursor-pointer"
-              title="Buka Mode Presentasi Layar Lebar (Big Screen Showcase)"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-accent-contrast" />
-              <span className="hidden sm:inline">⛶ Layar Lebar (Big Screen)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleExportJSON}
-              aria-label="Unduh cadangan JSON"
-              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg border border-outline bg-surface hover:border-accent text-xs font-mono text-ink-secondary hover:text-accent-strong flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Unduh Cadangan Seluruh Data sebagai JSON"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Cadangan JSON</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg border border-danger/50 bg-danger-surface/20 hover:bg-danger-surface/40 text-xs font-mono text-danger flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
+    <AdminNavShell
+      totalCount={items.length}
+      onCreateNew={handleOpenCreate}
+      onOpenBigScreen={() => setBigScreenOpen(true)}
+      onExportJSON={handleExportJSON}
+      onLogout={handleLogout}
+    >
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6 flex-1">
+      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-6 pb-24 md:pb-8 space-y-6 flex-1">
+        {/* Desktop Contextual Title */}
+        <div className="hidden md:flex items-end justify-between gap-4 border-b border-outline pb-4">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-accent">
+              Manajemen Arsip Digital
+            </span>
+            <h1 className="text-2xl font-serif font-bold text-ink">
+              Inventaris Cagar Budaya GPIB
+            </h1>
+          </div>
+          <span className="text-xs font-mono text-ink-secondary">
+            Menampilkan {filtered.length} dari {items.length} situs
+          </span>
+        </div>
         {notification && (
           <div
             className={`p-4 rounded-xl border text-xs flex items-center gap-3 transition-all ${
@@ -528,6 +471,6 @@ export default function AdminDashboardPage() {
           onEditItem={handleOpenEdit}
         />
       )}
-    </div>
+    </AdminNavShell>
   );
 }
