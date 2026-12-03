@@ -76,8 +76,15 @@ export default function AdminDashboardPage() {
         return;
       }
       const { data } = await supabase.auth.getSession();
-      const role = data.session?.user.app_metadata.role;
-      if (!data.session || (role && role !== "admin" && role !== "administrator")) {
+      const appMetadata = data.session?.user.app_metadata;
+      const role = appMetadata?.role;
+      const roles = Array.isArray(appMetadata?.roles) ? appMetadata.roles : [];
+      const isAdmin =
+        role === "admin" ||
+        role === "administrator" ||
+        roles.includes("admin") ||
+        roles.includes("administrator");
+      if (!data.session || !isAdmin) {
         await supabase.auth.signOut();
         router.push("/admin/login");
         return;

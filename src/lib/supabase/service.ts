@@ -139,6 +139,82 @@ export async function uploadBangunanMediaBatch(
 ): Promise<{ success: boolean; fotos?: FotoBangunan[]; error?: string }> {
   if (typeof window !== "undefined") {
     try {
+      const authHeaders = await getAdminAuthHeaders();
+
+      // 1. Prefer direct-to-Supabase Signed Upload URL (bypasses Vercel 4.5MB limit)
+      if (isSupabaseConfigured && supabase) {
+        const signRes = await fetch("/api/upload", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            ...authHeaders,
+          },
+          body: JSON.stringify({
+            bangunanId,
+            caption,
+            files: files.map((f) => ({
+              name: f.name,
+              type: f.type,
+              size: f.size,
+            })),
+          }),
+        });
+
+        const signData = await signRes.json();
+        if (!signRes.ok || !signData.success || !Array.isArray(signData.uploads)) {
+          return {
+            success: false,
+            error: signData.error || "Gagal menyiapkan URL unggah media",
+          };
+        }
+
+        const uploadedFotos: FotoBangunan[] = [];
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const target = signData.uploads[i];
+          const { error: uploadErr } = await supabase.storage
+            .from("cagar-budaya-photos")
+            .uploadToSignedUrl(target.filePath, target.token, file, {
+              contentType: file.type || undefined,
+              upsert: true,
+            });
+
+          if (uploadErr) {
+            return {
+              success: false,
+              error: uploadErr.message || "Gagal mengunggah ke Supabase Storage",
+            };
+          }
+
+          const regRes = await fetch("/api/upload", {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              ...authHeaders,
+            },
+            body: JSON.stringify({
+              bangunanId,
+              publicUrl: target.publicUrl,
+              caption: target.defaultCap,
+            }),
+          });
+          const regData = await regRes.json();
+          if (regRes.ok && regData.success && regData.foto) {
+            uploadedFotos.push(regData.foto);
+          } else {
+            uploadedFotos.push({
+              id: `foto_${Date.now()}_${i}`,
+              src: target.publicUrl,
+              cap: target.defaultCap,
+              isMain: false,
+            });
+          }
+        }
+
+        return { success: true, fotos: uploadedFotos };
+      }
+
+      // 2. Fallback multipart form upload
       const formData = new FormData();
       files.forEach((file) => {
         formData.append("files", file);
@@ -148,7 +224,7 @@ export async function uploadBangunanMediaBatch(
 
       const res = await fetch("/api/upload", {
         method: "POST",
-        headers: await getAdminAuthHeaders(),
+        headers: authHeaders,
         body: formData,
       });
 

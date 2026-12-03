@@ -761,9 +761,9 @@ export default function CatalogView({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col md:flex-row md:items-center gap-2.5">
             {/* Status filters scroll horizontally on narrow screens */}
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <div className="flex w-full md:min-w-0 md:flex-1 items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs">
               {STATUS_FILTERS.map((st) => {
                 const isAct = activeStatus === st;
                 return (
@@ -820,14 +820,14 @@ export default function CatalogView({
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary">
+            <div className="grid grid-cols-2 md:flex shrink-0 items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary min-w-0">
                 <MapPin className="w-3.5 h-3.5 text-status-provincial shrink-0" />
                 <select
                   aria-label="Saring berdasarkan wilayah atau kota"
                   value={activeRegion}
                   onChange={(e) => setActiveRegion(e.target.value)}
-                  className="max-w-[118px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium"
+                  className="w-full md:max-w-[124px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium truncate"
                 >
                   {availableRegions.map((region) => (
                     <option key={region} value={region} className="bg-surface">
@@ -837,13 +837,13 @@ export default function CatalogView({
                 </select>
               </div>
 
-              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary">
+              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary min-w-0">
                 <ArrowUpDown className="w-3.5 h-3.5 text-accent shrink-0" />
                 <select
                   aria-label="Urutkan koleksi"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as "no" | "nama" | "tahun")}
-                  className="max-w-[96px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium"
+                  className="w-full md:max-w-[96px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium"
                 >
                   <option value="no" className="bg-surface">Nomor</option>
                   <option value="tahun" className="bg-surface">Tahun</option>
