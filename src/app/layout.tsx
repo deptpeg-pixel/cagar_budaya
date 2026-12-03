@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -22,6 +22,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  applicationName: "Cagar Budaya GPIB",
   metadataBase: new URL(
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -40,6 +41,11 @@ export const metadata: Metadata = {
     apple: [
       { url: "/apple-touch-icon.png", sizes: "180x180" },
     ],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Cagar Budaya GPIB",
+    statusBarStyle: "black-translucent",
   },
   openGraph: {
     title: "Cagar Budaya GPIB — Merawat Warisan, Menjadi Berkat",
@@ -62,6 +68,11 @@ export const metadata: Metadata = {
     description: "Dokumentasi kuratorial & peta sebaran 35 bangunan cagar budaya bersejarah GPIB di seluruh Indonesia.",
     images: ["/og-image.jpg"],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#080706",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

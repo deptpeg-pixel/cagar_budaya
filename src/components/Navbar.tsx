@@ -12,12 +12,49 @@ import {
   MapPin,
   BarChart3,
   BookOpen,
+  Download,
   MoreHorizontal,
   X
 } from "lucide-react";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 type MobileDestination = "catalog" | "map" | "slide";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
+
+function isBeforeInstallPromptEvent(
+  event: Event
+): event is BeforeInstallPromptEvent {
+  return (
+    "prompt" in event &&
+    typeof event.prompt === "function" &&
+    "userChoice" in event
+  );
+}
+
+function getInstallInstructions() {
+  if (typeof navigator === "undefined") {
+    return "Gunakan menu browser untuk menambahkan aplikasi ke perangkat.";
+  }
+
+  const userAgent = navigator.userAgent;
+  const isAppleMobile =
+    /iphone|ipad|ipod/i.test(userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isAppleMobile) {
+    return "Di Safari, tekan Bagikan lalu pilih Tambahkan ke Layar Utama.";
+  }
+  if (/android/i.test(userAgent)) {
+    return "Buka menu browser (⋮), lalu pilih Instal aplikasi atau Tambahkan ke layar utama.";
+  }
+  if (/macintosh|mac os x/i.test(userAgent)) {
+    return "Di Safari, pilih File > Add to Dock. Di Chrome atau Edge, pilih ikon instal di bilah alamat atau menu browser.";
+  }
+  return "Di Chrome atau Edge, pilih ikon instal di bilah alamat atau buka menu browser lalu pilih Instal aplikasi.";
+}
 
 interface NavbarProps {
   viewMode: "deck" | "grid";
@@ -35,7 +72,45 @@ export function Navbar({
   const [activeMobileDestination, setActiveMobileDestination] =
     useState<MobileDestination>("catalog");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [appInstalled, setAppInstalled] = useState(false);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [installError, setInstallError] = useState("");
   const pendingMobileSectionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const displayMode = window.matchMedia("(display-mode: standalone)");
+    const syncInstalledState = () => {
+      const appleStandalone =
+        "standalone" in navigator && navigator.standalone === true;
+      setAppInstalled(displayMode.matches || appleStandalone);
+    };
+    const handleBeforeInstallPrompt = (event: Event) => {
+      if (!isBeforeInstallPromptEvent(event)) return;
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const handleAppInstalled = () => {
+      setAppInstalled(true);
+      setInstallPrompt(null);
+      setInstallHelpOpen(false);
+    };
+
+    syncInstalledState();
+    displayMode.addEventListener("change", syncInstalledState);
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
+
+    return () => {
+      displayMode.removeEventListener("change", syncInstalledState);
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt
+      );
+      window.removeEventListener("appinstalled", handleAppInstalled);
+    };
+  }, []);
 
   useEffect(() => {
     if (viewMode !== "grid") return;
@@ -107,6 +182,29 @@ export function Navbar({
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleInstallApp = async () => {
+    setMobileMenuOpen(false);
+    setInstallError("");
+
+    if (!installPrompt) {
+      setInstallHelpOpen(true);
+      return;
+    }
+
+    const promptEvent = installPrompt;
+    setInstallPrompt(null);
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === "accepted") setAppInstalled(true);
+    } catch {
+      setInstallError(
+        "Browser tidak dapat membuka dialog instalasi. Coba gunakan menu browser."
+      );
+      setInstallHelpOpen(true);
+    }
   };
 
   const handleFullscreen = () => {
@@ -230,6 +328,19 @@ export function Navbar({
           {/* Quick Actions */}
           <div className="flex items-center gap-1.5">
             <ThemeSwitcher />
+
+            {!appInstalled && (
+              <button
+                type="button"
+                onClick={() => void handleInstallApp()}
+                className="hidden md:flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#d4af37]/10 px-2 py-2 text-xs font-semibold text-[#f3e5ab] transition-colors hover:bg-[#d4af37]/25"
+                aria-label="Instal aplikasi Cagar Budaya GPIB"
+                title="Instal aplikasi"
+              >
+                <Download className="h-4 w-4 text-[#d4af37]" />
+                <span className="hidden xl:inline">Instal</span>
+              </button>
+            )}
 
             <button
               onClick={handlePrint}
@@ -362,6 +473,16 @@ export function Navbar({
             <ThemeSwitcher />
           </div>
           <div className="grid grid-cols-2 gap-2 border-t border-[var(--card-border)] pt-3">
+            {!appInstalled && (
+              <button
+                type="button"
+                onClick={() => void handleInstallApp()}
+                className="flex min-h-11 items-center gap-2 rounded-xl border border-[var(--gold)]/40 bg-[var(--card-subtle)] px-3 py-2.5 text-left text-xs text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+              >
+                <Download className="h-4 w-4 shrink-0 text-[var(--gold)]" />
+                Instal aplikasi
+              </button>
+            )}
             {onOpenOverview && (
               <button
                 type="button"
@@ -384,6 +505,44 @@ export function Navbar({
             </Link>
           </div>
         </section>
+      )}
+
+      {installHelpOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="install-help-title"
+            className="w-full max-w-sm rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-5 text-[var(--foreground)] shadow-2xl"
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 id="install-help-title" className="font-semibold">
+                Instal Cagar Budaya
+              </h2>
+              <button
+                type="button"
+                onClick={() => setInstallHelpOpen(false)}
+                aria-label="Tutup petunjuk instalasi"
+                autoFocus
+                className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--card-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {getInstallInstructions()}
+            </p>
+            {installError && (
+              <p role="alert" className="mt-3 text-sm text-red-400">
+                {installError}
+              </p>
+            )}
+            <p className="mt-3 text-xs text-[var(--text-muted)]">
+              Instalasi tersedia melalui browser yang mendukung PWA pada situs
+              HTTPS.
+            </p>
+          </section>
+        </div>
       )}
     </>
   );
