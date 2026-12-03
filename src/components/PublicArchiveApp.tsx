@@ -81,6 +81,8 @@ export default function PublicArchiveApp({
             items={items}
             initialMonumenId={initialMonumenId}
             onOpenDeckAt={handleOpenBuildingInDeck}
+            onStartTour={() => handleJumpToSlide("cover")}
+            onOpenStats={() => handleJumpToSlide("stats")}
             onOpenMapAt={handleOpenMapAt}
           />
         ) : (

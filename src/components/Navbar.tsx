@@ -13,10 +13,11 @@ import {
   Download,
   MoreHorizontal,
   X,
+  Home,
 } from "lucide-react";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
-type MobileDestination = "catalog" | "map" | "slide";
+type MobileDestination = "home" | "sites" | "map" | "slide";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -72,7 +73,7 @@ export function Navbar({
   itemCount,
 }: NavbarProps) {
   const [activeMobileDestination, setActiveMobileDestination] =
-    useState<MobileDestination>("catalog");
+    useState<MobileDestination>("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -136,6 +137,7 @@ export function Navbar({
       pendingMobileSectionRef.current = null;
     }
 
+    const heroSection = document.getElementById("hero-beranda");
     const catalogSection = document.getElementById("katalog-kurasi");
     const mapSection = document.getElementById("peta-nusantara");
     if (!catalogSection || !mapSection) return;
@@ -144,14 +146,19 @@ export function Navbar({
       (entries) => {
         const visibleSection = entries.find((entry) => entry.isIntersecting);
         if (visibleSection) {
-          setActiveMobileDestination(
-            visibleSection.target.id === "peta-nusantara" ? "map" : "catalog"
-          );
+          if (visibleSection.target.id === "peta-nusantara") {
+            setActiveMobileDestination("map");
+          } else if (visibleSection.target.id === "katalog-kurasi") {
+            setActiveMobileDestination("sites");
+          } else {
+            setActiveMobileDestination("home");
+          }
         }
       },
       { rootMargin: "-72px 0px -55% 0px" }
     );
 
+    if (heroSection) observer.observe(heroSection);
     observer.observe(catalogSection);
     observer.observe(mapSection);
     return () => observer.disconnect();
@@ -164,8 +171,19 @@ export function Navbar({
     });
   };
 
-  const navigateToCatalog = () => {
-    setActiveMobileDestination("catalog");
+  const navigateToHome = () => {
+    setActiveMobileDestination("home");
+    setMobileMenuOpen(false);
+    if (viewMode !== "grid") {
+      pendingMobileSectionRef.current = "hero-beranda";
+      onViewModeChange("grid");
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const navigateToSites = () => {
+    setActiveMobileDestination("sites");
     setMobileMenuOpen(false);
     if (viewMode !== "grid") {
       pendingMobileSectionRef.current = "katalog-kurasi";
@@ -238,7 +256,7 @@ export function Navbar({
           <Link
             href="/"
             onClick={() => {
-              setActiveMobileDestination("catalog");
+              setActiveMobileDestination("home");
               setMobileMenuOpen(false);
               onViewModeChange("grid");
             }}
@@ -266,55 +284,57 @@ export function Navbar({
         <nav className="hidden md:flex items-center" aria-label="Navigasi publik">
           <div className="flex items-center gap-1 rounded-xl border border-outline bg-surface p-1">
             <button
-              onClick={navigateToCatalog}
-              aria-pressed={viewMode === "grid" && activeMobileDestination === "catalog"}
-              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
-                viewMode === "grid" && activeMobileDestination === "catalog"
+              onClick={navigateToHome}
+              aria-pressed={viewMode === "grid" && activeMobileDestination === "home"}
+              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer whitespace-nowrap ${
+                viewMode === "grid" && activeMobileDestination === "home"
                   ? "bg-accent/15 text-accent font-bold"
                   : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
               }`}
-              title="Jelajahi koleksi cagar budaya"
+              title="Kembali ke Beranda & Narasi Utama"
             >
-              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-              Koleksi
-            </button>
-            <button
-              onClick={navigateToMap}
-              aria-pressed={viewMode === "grid" && activeMobileDestination === "map"}
-              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
-                viewMode === "grid" && activeMobileDestination === "map"
-                  ? "bg-accent/15 text-accent font-bold"
-                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
-              }`}
-              title="Lihat peta sebaran"
-            >
-              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-              Peta
+              <Home className="w-3.5 h-3.5" aria-hidden="true" />
+              Beranda
             </button>
             <button
               onClick={navigateToSlides}
               aria-pressed={viewMode === "deck"}
-              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
+              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer whitespace-nowrap ${
                 viewMode === "deck"
                   ? "bg-accent/15 text-accent font-bold"
                   : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
               }`}
-              title="Tampilan presentasi sejarah"
+              title="Jelajahi Tur Sejarah dalam mode slide kuratorial"
             >
               <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-              Presentasi
+              Tur Sejarah
             </button>
-            {onOpenOverview && (
-              <button
-                type="button"
-                onClick={onOpenOverview}
-                className="min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium text-ink-secondary hover:bg-surface-raised hover:text-ink transition-all cursor-pointer"
-                title="Ringkasan indeks cepat seluruh monumen"
-              >
-                <Compass className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                Indeks
-              </button>
-            )}
+            <button
+              onClick={navigateToSites}
+              aria-pressed={viewMode === "grid" && activeMobileDestination === "sites"}
+              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer whitespace-nowrap ${
+                viewMode === "grid" && activeMobileDestination === "sites"
+                  ? "bg-accent/15 text-accent font-bold"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
+              }`}
+              title="Buka Daftar Situs & Galeri Cagar Budaya"
+            >
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+              Daftar Situs
+            </button>
+            <button
+              onClick={navigateToMap}
+              aria-pressed={viewMode === "grid" && activeMobileDestination === "map"}
+              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer whitespace-nowrap ${
+                viewMode === "grid" && activeMobileDestination === "map"
+                  ? "bg-accent/15 text-accent font-bold"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
+              }`}
+              title="Lihat Peta Sebaran Nusantara"
+            >
+              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+              Sebaran
+            </button>
           </div>
         </nav>
 
@@ -422,19 +442,36 @@ export function Navbar({
         <button
           type="button"
           aria-current={
-            viewMode === "grid" && activeMobileDestination === "catalog"
+            viewMode === "grid" && activeMobileDestination === "home"
               ? "page"
               : undefined
           }
-          onClick={navigateToCatalog}
+          onClick={navigateToHome}
           className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
-            viewMode === "grid" && activeMobileDestination === "catalog"
+            viewMode === "grid" && activeMobileDestination === "home"
+              ? "text-accent"
+              : "text-ink-secondary"
+          }`}
+        >
+          <Home className="h-5 w-5" aria-hidden="true" />
+          <span className="whitespace-nowrap">Beranda</span>
+        </button>
+        <button
+          type="button"
+          aria-current={
+            viewMode === "grid" && activeMobileDestination === "sites"
+              ? "page"
+              : undefined
+          }
+          onClick={navigateToSites}
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
+            viewMode === "grid" && activeMobileDestination === "sites"
               ? "text-accent"
               : "text-ink-secondary"
           }`}
         >
           <BookOpen className="h-5 w-5" aria-hidden="true" />
-          <span>Katalog</span>
+          <span className="whitespace-nowrap">Daftar Situs</span>
         </button>
         <button
           type="button"
@@ -451,20 +488,7 @@ export function Navbar({
           }`}
         >
           <MapPin className="h-5 w-5" aria-hidden="true" />
-          <span>Peta</span>
-        </button>
-        <button
-          type="button"
-          aria-current={viewMode === "deck" ? "page" : undefined}
-          onClick={navigateToSlides}
-          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
-            viewMode === "deck"
-              ? "text-accent"
-              : "text-ink-secondary"
-          }`}
-        >
-          <Layers className="h-5 w-5" aria-hidden="true" />
-          <span>Presentasi</span>
+          <span className="whitespace-nowrap">Sebaran</span>
         </button>
         <button
           type="button"
@@ -475,7 +499,7 @@ export function Navbar({
             setMobileMenuOpen((open) => !open);
           }}
           className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
-            mobileMenuOpen
+            mobileMenuOpen || viewMode === "deck"
               ? "text-accent"
               : "text-ink-secondary"
           }`}
@@ -485,7 +509,7 @@ export function Navbar({
           ) : (
             <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
           )}
-          <span>Lainnya</span>
+          <span className="whitespace-nowrap">Lainnya</span>
         </button>
       </nav>
 
@@ -509,6 +533,27 @@ export function Navbar({
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2 border-t border-outline pt-3">
+            <button
+              type="button"
+              onClick={navigateToSlides}
+              className="flex min-h-11 items-center gap-2 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <Layers className="h-4 w-4 text-accent" aria-hidden="true" />
+              Tur Sejarah
+            </button>
+            {onOpenOverview && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenOverview();
+                }}
+                className="flex min-h-11 items-center gap-2 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <Compass className="h-4 w-4 text-accent" aria-hidden="true" />
+                Ringkasan Situs
+              </button>
+            )}
             {viewMode === "deck" && onJumpToSlide && (
               <>
                 <button
@@ -519,17 +564,7 @@ export function Navbar({
                   }}
                   className="min-h-11 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
                 >
-                  Daftar isi
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onJumpToSlide("map");
-                  }}
-                  className="min-h-11 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
-                >
-                  Peta presentasi
+                  Daftar isi slide
                 </button>
                 <button
                   type="button"
@@ -542,19 +577,6 @@ export function Navbar({
                   Rekapitulasi
                 </button>
               </>
-            )}
-            {onOpenOverview && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setActiveMobileDestination("catalog");
-                  onOpenOverview();
-                }}
-                className="rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                Indeks cepat
-              </button>
             )}
             <Link
               href="/admin"

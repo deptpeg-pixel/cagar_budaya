@@ -14,7 +14,8 @@ import {
   ChevronRight,
   BookOpen,
   Eye,
-  RotateCcw
+  RotateCcw,
+  Layers
 } from "lucide-react";
 import { CagarBudayaItem, CagarBudayaStatus } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
@@ -33,6 +34,8 @@ interface CatalogViewProps {
   items: CagarBudayaItem[];
   initialMonumenId?: string | null;
   onOpenDeckAt: (buildingNo: number) => void;
+  onStartTour?: () => void;
+  onOpenStats?: () => void;
   onOpenMapAt: (buildingId: string) => void;
 }
 
@@ -48,6 +51,8 @@ export default function CatalogView({
   items,
   initialMonumenId = null,
   onOpenDeckAt,
+  onStartTour,
+  onOpenStats,
 }: CatalogViewProps) {
   const [search, setSearch] = useState("");
   const [activeStatus, setActiveStatus] = useState<CagarBudayaStatus | "Semua">("Semua");
@@ -236,7 +241,10 @@ export default function CatalogView({
   return (
     <div className="min-h-screen exhibition-bg text-ink relative overflow-hidden">
       {/* ==================== 1. MONUMENTAL HERO SECTION ==================== */}
-      <section className="relative pt-5 pb-6 sm:pt-8 sm:pb-10 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section
+        id="hero-beranda"
+        className="relative pt-5 pb-6 sm:pt-8 sm:pb-10 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-20"
+      >
         {/* Cathedral Light Beam Effect */}
         <div className="pointer-events-none absolute -top-40 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-b from-accent/15 via-accent/5 to-transparent blur-3xl cathedral-beam" />
 
@@ -246,7 +254,7 @@ export default function CatalogView({
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-accent/40 bg-accent/10 backdrop-blur-md">
               <span className="w-1.5 h-1.5 rounded-full bg-accent" />
               <span className={`${typography.styles.eyebrow} text-accent-strong`}>
-                Arsip Arsitektur & Sejarah GPIB
+                Arsip Arsitektur &amp; Sejarah GPIB · Merawat Warisan, Menjadi Berkat
               </span>
             </div>
 
@@ -258,61 +266,90 @@ export default function CatalogView({
             </h1>
 
             <p className={`${typography.styles.narrative} max-w-2xl`}>
-              Jelajahi{" "}
+              Menelusuri{" "}
               <strong className="text-accent-strong font-medium">
-                {items.length} bangunan bersejarah GPIB
+                {items.length} bangunan cagar budaya bersejarah
               </strong>{" "}
-              melalui kisah arsitektur, tahun pendirian, lokasi, dan status
-              pelestariannya.
+              — dari dinding batu bata Barok abad ke-17, kubah tembaga abad ke-18,
+              rotunda klasik abad ke-19, hingga Art Deco tropis abad ke-20 yang
+              tetap hidup melayani umat di seluruh Indonesia.
             </p>
 
             {/* Primary Call to Actions */}
             <div className="flex flex-wrap items-center gap-2.5">
               <button
-                onClick={() => scrollToSection("katalog-kurasi")}
-                className="ui-button ui-button-primary text-xs sm:text-sm font-bold"
+                type="button"
+                onClick={() => (onStartTour ? onStartTour() : onOpenDeckAt(1))}
+                className="ui-button ui-button-primary text-xs sm:text-sm font-bold cursor-pointer"
               >
-                <BookOpen className="w-4 h-4" />
-                <span>Jelajahi koleksi</span>
+                <Layers className="w-4 h-4" />
+                <span>Mulai Tur Sejarah</span>
               </button>
 
               <button
-                onClick={() => scrollToSection("peta-nusantara")}
-                className="ui-button ui-button-secondary text-xs sm:text-sm hover:border-status-provincial"
+                type="button"
+                onClick={() => scrollToSection("katalog-kurasi")}
+                className="ui-button ui-button-secondary text-xs sm:text-sm hover:border-accent cursor-pointer"
               >
-                <Compass className="w-4 h-4 text-status-provincial" />
-                <span>Lihat peta sebaran</span>
+                <BookOpen className="w-4 h-4 text-accent" />
+                <span>Lihat Daftar Situs</span>
               </button>
             </div>
 
-            {/* Compact collection summary */}
-            <div className="grid grid-cols-3 gap-2 pt-1">
-              <div className="rounded-xl border border-outline bg-surface/80 px-3 py-2 sm:p-3.5">
-                <div className="text-lg sm:text-2xl font-serif font-bold text-accent-strong">
-                  {items.length}
+            {/* Interactive Clickable Hero Metric Pills */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => scrollToSection("katalog-kurasi")}
+                className="group text-left rounded-xl border border-outline bg-surface/85 hover:border-accent hover:-translate-y-0.5 px-3 py-2.5 sm:p-3.5 transition-all cursor-pointer shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent"
+                title="Lihat seluruh bangunan di Daftar Situs"
+              >
+                <div className="flex items-baseline justify-between gap-1">
+                  <div className="text-lg sm:text-2xl font-serif font-bold text-accent-strong">
+                    {items.length}
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted">
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted group-hover:text-ink-secondary transition-colors">
                   Bangunan
                 </div>
-              </div>
+              </button>
 
-              <div className="rounded-xl border border-outline bg-surface/80 px-3 py-2 sm:p-3.5">
-                <div className="text-lg sm:text-2xl font-serif font-bold text-status-provincial">
-                  {mappedCount}
+              <button
+                type="button"
+                onClick={() => scrollToSection("peta-nusantara")}
+                className="group text-left rounded-xl border border-outline bg-surface/85 hover:border-status-provincial hover:-translate-y-0.5 px-3 py-2.5 sm:p-3.5 transition-all cursor-pointer shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent"
+                title="Buka Peta Sebaran Nusantara"
+              >
+                <div className="flex items-baseline justify-between gap-1">
+                  <div className="text-lg sm:text-2xl font-serif font-bold text-status-provincial">
+                    {mappedCount}
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-muted group-hover:text-status-provincial group-hover:translate-x-0.5 transition-all" />
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted">
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted group-hover:text-ink-secondary transition-colors">
                   Titik peta
                 </div>
-              </div>
+              </button>
 
-              <div className="rounded-xl border border-outline bg-surface/80 px-3 py-2 sm:p-3.5">
-                <div className="text-lg sm:text-2xl font-serif font-bold text-status-city">
-                  {statusLevelCount}
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenStats ? onOpenStats() : scrollToSection("katalog-kurasi")
+                }
+                className="group text-left rounded-xl border border-outline bg-surface/85 hover:border-status-city hover:-translate-y-0.5 px-3 py-2.5 sm:p-3.5 transition-all cursor-pointer shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-accent"
+                title="Lihat Rekapitulasi Kategori Status Penetapan"
+              >
+                <div className="flex items-baseline justify-between gap-1">
+                  <div className="text-lg sm:text-2xl font-serif font-bold text-status-city">
+                    {statusLevelCount}
+                  </div>
+                  <ChevronRight className="w-3.5 h-3.5 text-ink-muted group-hover:text-status-city group-hover:translate-x-0.5 transition-all" />
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted">
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted group-hover:text-ink-secondary transition-colors">
                   Kategori status
                 </div>
-              </div>
+              </button>
             </div>
           </div>
 
@@ -725,10 +762,10 @@ export default function CatalogView({
         <div className="flex items-end justify-between gap-3">
           <div>
             <div className="mb-1 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-accent">
-              Katalog warisan
+              Galeri &amp; Direktori Warisan
             </div>
             <h2 className={typography.styles.sectionTitle}>
-              Jelajahi koleksi
+              Daftar Situs Cagar Budaya
             </h2>
           </div>
           <div className="shrink-0 rounded-full border border-outline bg-surface px-3 py-1.5 text-[10px] sm:text-xs font-mono text-ink-secondary">
