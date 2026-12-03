@@ -10,8 +10,11 @@ import {
 } from "lucide-react";
 import BigScreenPresentation from "@/components/admin/BigScreenPresentation";
 import AdminNavShell from "@/components/admin/AdminNavShell";
-import AdminStatsGrid from "@/components/admin/AdminStatsGrid";
+import AdminStatsGrid, {
+  AdminQuickFilter,
+} from "@/components/admin/AdminStatsGrid";
 import AdminBuildingList from "@/components/admin/AdminBuildingList";
+import AdminBuildingDetailModal from "@/components/admin/AdminBuildingDetailModal";
 import AdminBuildingFormModal, {
   AdminFormTab,
 } from "@/components/admin/AdminBuildingFormModal";
@@ -35,6 +38,8 @@ export default function AdminDashboardPage() {
   const [items, setItems] = useState<CagarBudayaItem[]>([]);
   const [search, setSearch] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("Semua");
+  const [quickFilter, setQuickFilter] = useState<AdminQuickFilter>("all");
+  const [showArchived, setShowArchived] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [notification, setNotification] = useState<{
     type: "success" | "error";
@@ -42,6 +47,7 @@ export default function AdminDashboardPage() {
   } | null>(null);
 
   // Modal states
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [bigScreenOpen, setBigScreenOpen] = useState(false);
@@ -58,7 +64,7 @@ export default function AdminDashboardPage() {
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await fetchAllBangunan();
+      const data = await fetchAllBangunan(true);
       setItems(data);
     } catch (err) {
       console.error("Failed to load data:", err);
@@ -105,6 +111,11 @@ export default function AdminDashboardPage() {
     setTimeout(() => setNotification(null), 4000);
   };
 
+  const handleOpenDetail = (item: CagarBudayaItem) => {
+    setActiveItem(item);
+    setDetailModalOpen(true);
+  };
+
   const handleOpenCreate = () => {
     const maxNo = items.reduce((max, b) => Math.max(max, b.no || 0), 0);
     const newItem: CagarBudayaItem = {
@@ -123,11 +134,14 @@ export default function AdminDashboardPage() {
       fotos: [],
       mainIdx: 0,
       fit: "contain",
+      archived: false,
+      archivedAt: null,
     };
     setActiveItem(newItem);
     setFormData(newItem);
     setIsNew(true);
     setActiveTab("info");
+    setDetailModalOpen(false);
     setEditModalOpen(true);
   };
 
@@ -136,6 +150,7 @@ export default function AdminDashboardPage() {
     setFormData({ ...item });
     setIsNew(false);
     setActiveTab("info");
+    setDetailModalOpen(false);
     setEditModalOpen(true);
   };
 
@@ -169,6 +184,8 @@ export default function AdminDashboardPage() {
       fotos: formData.fotos || [],
       mainIdx: formData.mainIdx || 0,
       fit: formData.fit || "contain",
+      archived: Boolean(formData.archived),
+      archivedAt: formData.archivedAt || null,
     };
 
     const res = await saveBangunanItem(itemToSave);
@@ -186,15 +203,37 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleConfirmDelete = async () => {
+  const handleConfirmArchive = async () => {
     if (!activeItem) return;
     const res = await deleteBangunanItem(activeItem.id);
     if (res.success) {
-      showNotification("success", "Bangunan berhasil dihapus");
+      showNotification(
+        "success",
+        "Bangunan dipindahkan ke Arsip dan disembunyikan dari publik"
+      );
       setDeleteModalOpen(false);
+      setDetailModalOpen(false);
       loadData();
     } else {
-      showNotification("error", res.error || "Gagal menghapus");
+      showNotification("error", res.error || "Gagal mengarsipkan");
+    }
+  };
+
+  const handleRestoreItem = async (item: CagarBudayaItem) => {
+    const res = await saveBangunanItem({
+      ...item,
+      archived: false,
+      archivedAt: null,
+    });
+    if (res.success) {
+      showNotification(
+        "success",
+        `#${item.no} ${item.nama} berhasil dipulihkan ke daftar publik`
+      );
+      setDetailModalOpen(false);
+      loadData();
+    } else {
+      showNotification("error", res.error || "Gagal memulihkan data");
     }
   };
 
@@ -302,30 +341,63 @@ export default function AdminDashboardPage() {
     URL.revokeObjectURL(url);
   };
 
+  const activeItems = useMemo(
+    () => items.filter((b) => !b.archived),
+    [items]
+  );
+  const archivedItems = useMemo(
+    () => items.filter((b) => Boolean(b.archived)),
+    [items]
+  );
+
+  const handleQuickFilterSelect = (filter: AdminQuickFilter) => {
+    setShowArchived(false);
+    setQuickFilter(filter);
+    if (filter === "nasional") {
+      setSelectedStatus("Nasional");
+    } else if (filter === "all") {
+      setSelectedStatus("Semua");
+    }
+  };
+
   const filtered = useMemo(() => {
-    return items.filter((b) => {
+    const baseList = showArchived ? archivedItems : activeItems;
+    return baseList.filter((b) => {
       const matchStatus =
         selectedStatus === "Semua" || b.status === selectedStatus;
+
+      const matchQuick =
+        showArchived ||
+        quickFilter === "all" ||
+        (quickFilter === "nasional" && b.status === "Nasional") ||
+        (quickFilter === "mapped" &&
+          b.lat !== null &&
+          b.lng !== null &&
+          Number.isFinite(b.lat) &&
+          Number.isFinite(b.lng)) ||
+        (quickFilter === "photos" && Boolean(b.fotos && b.fotos.length > 0));
+
       const q = search.toLowerCase();
       const matchSearch =
         !q ||
         b.nama.toLowerCase().includes(q) ||
         b.alamat.toLowerCase().includes(q) ||
         String(b.no).includes(q);
-      return matchStatus && matchSearch;
+
+      return matchStatus && matchQuick && matchSearch;
     });
-  }, [items, selectedStatus, search]);
+  }, [activeItems, archivedItems, showArchived, selectedStatus, quickFilter, search]);
 
   return (
     <AdminNavShell
-      totalCount={items.length}
+      totalCount={activeItems.length}
       onCreateNew={handleOpenCreate}
       onOpenBigScreen={() => setBigScreenOpen(true)}
       onExportJSON={handleExportJSON}
       onLogout={handleLogout}
     >
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-6 pb-24 md:pb-8 space-y-6 flex-1">
+      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-6 pb-24 md:pb-8 space-y-5 flex-1">
         {/* Desktop Contextual Title */}
         <div className="hidden md:flex items-end justify-between gap-4 border-b border-outline pb-4">
           <div>
@@ -337,9 +409,12 @@ export default function AdminDashboardPage() {
             </h1>
           </div>
           <span className="text-xs font-mono text-ink-secondary">
-            Menampilkan {filtered.length} dari {items.length} situs
+            Menampilkan {filtered.length} dari{" "}
+            {showArchived ? archivedItems.length : activeItems.length} situs{" "}
+            {showArchived ? "terarsip" : "aktif"}
           </span>
         </div>
+
         {notification && (
           <div
             className={`p-4 rounded-xl border text-xs flex items-center gap-3 transition-all ${
@@ -357,12 +432,16 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        <AdminStatsGrid items={items} />
+        <AdminStatsGrid
+          items={activeItems}
+          activeFilter={showArchived ? "all" : quickFilter}
+          onSelectFilter={handleQuickFilterSelect}
+        />
 
         {/* Action Controls & List */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 flex-1 max-w-md">
+            <div className="flex items-center gap-2 flex-1 max-w-lg">
               <div className="relative w-full">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
                 <input
@@ -378,7 +457,11 @@ export default function AdminDashboardPage() {
               <select
                 aria-label="Filter status penetapan"
                 value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setSelectedStatus(next);
+                  setQuickFilter(next === "Nasional" ? "nasional" : "all");
+                }}
                 className="min-h-11 bg-surface border border-outline text-xs text-ink rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
               >
                 <option value="Semua">Semua Status</option>
@@ -390,14 +473,41 @@ export default function AdminDashboardPage() {
               </select>
             </div>
 
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className="min-h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast text-xs font-semibold hover:brightness-110 shadow-lg shadow-accent/20 flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Bangunan Baru</span>
-            </button>
+            <div className="flex items-center justify-between sm:justify-end gap-2">
+              <div className="inline-flex rounded-xl border border-outline bg-surface p-1">
+                <button
+                  type="button"
+                  onClick={() => setShowArchived(false)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    !showArchived
+                      ? "bg-accent/15 text-accent-strong font-semibold"
+                      : "text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  Aktif ({activeItems.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowArchived(true)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    showArchived
+                      ? "bg-danger-surface/30 text-danger font-semibold"
+                      : "text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  Arsip ({archivedItems.length})
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenCreate}
+                className="hidden md:flex min-h-11 px-4 py-2 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast text-xs font-semibold hover:brightness-110 shadow-lg shadow-accent/20 items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Tambah Bangunan Baru</span>
+              </button>
+            </div>
           </div>
 
           {isLoading ? (
@@ -410,31 +520,52 @@ export default function AdminDashboardPage() {
           ) : filtered.length === 0 ? (
             <div className="rounded-xl border border-outline bg-surface p-6 text-center">
               <p className="text-sm text-ink-secondary">
-                Tidak ada bangunan yang sesuai dengan pencarian atau filter.
+                {showArchived
+                  ? "Belum ada bangunan yang diarsipkan."
+                  : "Tidak ada bangunan yang sesuai dengan pencarian atau filter."}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  setSelectedStatus("Semua");
-                }}
-                className="mt-3 rounded-lg border border-accent/40 px-3 py-2 text-xs text-accent-strong hover:bg-accent/10 cursor-pointer"
-              >
-                Hapus pencarian dan filter
-              </button>
+              {!showArchived && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedStatus("Semua");
+                    setQuickFilter("all");
+                  }}
+                  className="mt-3 rounded-lg border border-accent/40 px-3 py-2 text-xs text-accent-strong hover:bg-accent/10 cursor-pointer"
+                >
+                  Hapus pencarian dan filter
+                </button>
+              )}
             </div>
           ) : (
             <AdminBuildingList
               items={filtered}
+              onSelect={handleOpenDetail}
               onEdit={handleOpenEdit}
-              onDelete={(b) => {
+              onArchive={(b) => {
                 setActiveItem(b);
                 setDeleteModalOpen(true);
               }}
+              onRestore={handleRestoreItem}
             />
           )}
         </div>
       </main>
+
+      {detailModalOpen && activeItem && (
+        <AdminBuildingDetailModal
+          item={activeItem}
+          onClose={() => setDetailModalOpen(false)}
+          onEdit={handleOpenEdit}
+          onArchive={(b) => {
+            setActiveItem(b);
+            setDetailModalOpen(false);
+            setDeleteModalOpen(true);
+          }}
+          onRestore={handleRestoreItem}
+        />
+      )}
 
       {editModalOpen && (
         <AdminBuildingFormModal
@@ -460,13 +591,13 @@ export default function AdminDashboardPage() {
         <AdminDeleteModal
           item={activeItem}
           onCancel={() => setDeleteModalOpen(false)}
-          onConfirm={handleConfirmDelete}
+          onConfirm={handleConfirmArchive}
         />
       )}
 
       {bigScreenOpen && (
         <BigScreenPresentation
-          items={items}
+          items={activeItems}
           onClose={() => setBigScreenOpen(false)}
           onEditItem={handleOpenEdit}
         />

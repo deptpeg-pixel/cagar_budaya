@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS public.bangunan_cagar_budaya (
   lng DOUBLE PRECISION,
   fit TEXT DEFAULT 'contain',
   main_idx INTEGER DEFAULT 0,
+  archived BOOLEAN DEFAULT false NOT NULL,
+  archived_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
   updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
 );

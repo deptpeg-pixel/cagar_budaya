@@ -26,6 +26,8 @@ export interface CagarBudayaItem {
   fotos: FotoBangunan[];
   mainIdx?: number;
   fit?: "contain" | "cover";
+  archived?: boolean;
+  archivedAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

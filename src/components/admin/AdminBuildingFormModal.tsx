@@ -50,8 +50,8 @@ export default function AdminBuildingFormModal({
   onSubmit,
 }: AdminBuildingFormModalProps) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="w-full max-w-3xl bg-surface border border-outline rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-3 sm:p-4">
+      <div className="w-full max-w-3xl bg-surface border border-outline rounded-2xl shadow-2xl flex flex-col h-[86dvh] sm:h-[78dvh] max-h-[680px] overflow-hidden">
         {/* Modal Header */}
         <div className="p-5 border-b border-outline flex items-center justify-between bg-surface">
           <div>

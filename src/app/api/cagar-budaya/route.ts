@@ -11,8 +11,18 @@ import { CagarBudayaItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const result = await getServerBangunanList();
+export async function GET(req: NextRequest) {
+  const includeArchivedParam =
+    req.nextUrl.searchParams.get("includeArchived") === "1";
+
+  let includeArchived = false;
+  if (includeArchivedParam) {
+    const authError = await requireAdmin(req);
+    if (authError) return authError;
+    includeArchived = true;
+  }
+
+  const result = await getServerBangunanList({ includeArchived });
   return NextResponse.json(result);
 }
 
@@ -53,6 +63,10 @@ export async function POST(req: NextRequest) {
           lng: item.lng,
           fit: item.fit || "cover",
           main_idx: item.mainIdx || 0,
+          archived: Boolean(item.archived),
+          archived_at: item.archived
+            ? item.archivedAt || new Date().toISOString()
+            : null,
           updated_at: new Date().toISOString(),
         });
 
@@ -120,14 +134,24 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
+    const now = new Date().toISOString();
     const supabase = getSupabaseAdmin();
     if (supabase) {
-      await supabase.from("bangunan_cagar_budaya").delete().eq("id", id);
+      await supabase
+        .from("bangunan_cagar_budaya")
+        .update({
+          archived: true,
+          archived_at: now,
+          updated_at: now,
+        })
+        .eq("id", id);
     }
 
     const currentList = (await readCloudStorageDB()) || [...INITIAL_CAGAR_BUDAYA];
-    const filtered = currentList.filter((b) => b.id !== id);
-    await writeCloudStorageDB(filtered);
+    const archivedList = currentList.map((b) =>
+      b.id === id ? { ...b, archived: true, archivedAt: now, updatedAt: now } : b
+    );
+    await writeCloudStorageDB(archivedList);
     revalidatePath("/");
 
     return NextResponse.json({ success: true });

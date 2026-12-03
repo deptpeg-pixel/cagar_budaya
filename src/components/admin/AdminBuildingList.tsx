@@ -1,108 +1,64 @@
 "use client";
 
-import { Edit, Trash2 } from "lucide-react";
+import { Archive, ChevronRight, Edit, RotateCcw } from "lucide-react";
 import { CagarBudayaItem } from "@/lib/types";
 import { getStatusBadgeClass, padNumber } from "@/lib/utils";
 
 interface AdminBuildingListProps {
   items: CagarBudayaItem[];
+  onSelect: (item: CagarBudayaItem) => void;
   onEdit: (item: CagarBudayaItem) => void;
-  onDelete: (item: CagarBudayaItem) => void;
+  onArchive: (item: CagarBudayaItem) => void;
+  onRestore?: (item: CagarBudayaItem) => void;
 }
 
 /**
- * Responsive building inventory list: card stack on mobile, data table on desktop.
+ * Responsive building inventory list:
+ * - Mobile: Compact clickable rows opening the detail modal
+ * - Desktop: Full table with clickable rows and quick action buttons
  */
 export default function AdminBuildingList({
   items,
+  onSelect,
   onEdit,
-  onDelete,
+  onArchive,
+  onRestore,
 }: AdminBuildingListProps) {
   return (
     <>
-      {/* Mobile Card List */}
-      <div className="space-y-3 md:hidden">
+      {/* Mobile Compact List */}
+      <div className="divide-y divide-outline overflow-hidden rounded-xl border border-outline bg-surface shadow-lg md:hidden">
         {items.map((b) => (
-          <article
+          <button
             key={b.id}
-            className="rounded-xl border border-outline bg-surface p-4 shadow-lg"
+            type="button"
+            onClick={() => onSelect(b)}
+            className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-surface-raised active:bg-surface-raised transition-colors cursor-pointer"
           >
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/10 font-mono text-sm font-bold text-accent-strong">
-                {padNumber(b.no)}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="min-w-0 flex-1 font-semibold text-ink">
-                    {b.nama}
-                  </h2>
-                  <span
-                    className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-mono ${getStatusBadgeClass(
-                      b.status
-                    )}`}
-                  >
-                    {b.status}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  {b.alamat || "Alamat belum tercatat"}
-                </p>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/40 bg-accent/10 font-mono text-xs font-bold text-accent-strong">
+              {padNumber(b.no)}
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-sm font-semibold text-ink">
+                  {b.nama}
+                </span>
+                <span
+                  className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-mono ${getStatusBadgeClass(
+                    b.status
+                  )}`}
+                >
+                  {b.status}
+                </span>
               </div>
+              <p className="mt-0.5 truncate text-[11px] text-ink-secondary">
+                {b.alamat || "Alamat belum tercatat"}
+              </p>
             </div>
 
-            <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-outline pt-3">
-              <div className="min-w-0">
-                <dt className="text-[10px] font-mono uppercase text-ink-muted">
-                  Didirikan
-                </dt>
-                <dd className="mt-0.5 truncate text-xs text-ink-secondary">
-                  {b.didirikan || "—"}
-                </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-[10px] font-mono uppercase text-ink-muted">
-                  Koordinat
-                </dt>
-                <dd className="mt-0.5 truncate font-mono text-xs text-ink-secondary">
-                  {b.lat !== null &&
-                  b.lng !== null &&
-                  Number.isFinite(b.lat) &&
-                  Number.isFinite(b.lng)
-                    ? `${b.lat.toFixed(3)}, ${b.lng.toFixed(3)}`
-                    : "Belum disetel"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[10px] font-mono uppercase text-ink-muted">
-                  Media
-                </dt>
-                <dd className="mt-0.5 text-xs text-ink-secondary">
-                  {b.fotos?.length || 0} foto/video
-                </dd>
-              </div>
-            </dl>
-
-            <div className="mt-4 flex gap-2 border-t border-outline pt-3">
-              <button
-                type="button"
-                onClick={() => onEdit(b)}
-                aria-label={`Edit ${b.nama}`}
-                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-surface-raised text-xs font-medium text-ink-secondary hover:bg-accent hover:text-accent-contrast cursor-pointer"
-              >
-                <Edit className="h-4 w-4" />
-                Edit
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete(b)}
-                aria-label={`Hapus ${b.nama}`}
-                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-surface-raised text-xs font-medium text-ink-secondary hover:bg-danger hover:text-ink cursor-pointer"
-              >
-                <Trash2 className="h-4 w-4" />
-                Hapus
-              </button>
-            </div>
-          </article>
+            <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
+          </button>
         ))}
       </div>
 
@@ -125,7 +81,8 @@ export default function AdminBuildingList({
             {items.map((b) => (
               <tr
                 key={b.id}
-                className="hover:bg-surface-raised transition-colors"
+                onClick={() => onSelect(b)}
+                className="hover:bg-surface-raised transition-colors cursor-pointer"
               >
                 <td className="py-3 px-3 font-mono text-center text-accent font-bold">
                   {padNumber(b.no)}
@@ -167,7 +124,10 @@ export default function AdminBuildingList({
                     <span className="text-ink-muted">0</span>
                   )}
                 </td>
-                <td className="py-3 px-3">
+                <td
+                  className="py-3 px-3"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="flex items-center justify-center gap-1.5">
                     <button
                       type="button"
@@ -177,14 +137,25 @@ export default function AdminBuildingList({
                     >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onDelete(b)}
-                      className="p-1.5 rounded-lg bg-surface-raised hover:bg-danger text-ink-secondary hover:text-ink transition-colors cursor-pointer"
-                      title="Hapus Bangunan"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {b.archived && onRestore ? (
+                      <button
+                        type="button"
+                        onClick={() => onRestore(b)}
+                        className="p-1.5 rounded-lg bg-surface-raised hover:bg-status-city text-ink-secondary hover:text-ink transition-colors cursor-pointer"
+                        title="Pulihkan dari Arsip"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onArchive(b)}
+                        className="p-1.5 rounded-lg bg-surface-raised hover:bg-danger text-ink-secondary hover:text-ink transition-colors cursor-pointer"
+                        title="Arsipkan Bangunan"
+                      >
+                        <Archive className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -195,4 +166,3 @@ export default function AdminBuildingList({
     </>
   );
 }
-

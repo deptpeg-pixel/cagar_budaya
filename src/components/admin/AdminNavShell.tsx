@@ -169,21 +169,9 @@ export default function AdminNavShell({
                 <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse shrink-0" />
               </div>
               <p className="text-[10px] font-mono text-ink-muted truncate">
-                {totalCount} Bangunan Terdata
+                {totalCount} Situs Aktif
               </p>
             </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <ThemeSwitcher />
-            <Link
-              href="/"
-              aria-label="Kembali ke Situs Publik"
-              className="p-2 rounded-lg border border-outline bg-surface-raised text-ink-secondary hover:text-ink"
-              title="Situs Publik"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
           </div>
         </div>
       </header>
@@ -268,6 +256,11 @@ export default function AdminNavShell({
           </div>
 
           <div className="grid grid-cols-2 gap-2 border-t border-outline pt-3">
+            <div className="col-span-2 flex items-center justify-between rounded-xl border border-outline bg-surface-raised px-3 py-2">
+              <span className="text-xs text-ink">Tampilan Tema</span>
+              <ThemeSwitcher />
+            </div>
+
             <button
               type="button"
               onClick={() => {
@@ -306,3 +299,4 @@ export default function AdminNavShell({
     </div>
   );
 }
+

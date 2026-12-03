@@ -27,15 +27,23 @@ function mergeWithFallbackPhotos(items: CagarBudayaItem[]): CagarBudayaItem[] {
   });
 }
 
-export async function fetchAllBangunan(): Promise<CagarBudayaItem[]> {
+export async function fetchAllBangunan(
+  includeArchived = false
+): Promise<CagarBudayaItem[]> {
   if (typeof window !== "undefined") {
     try {
-      const res = await fetch("/api/cagar-budaya", { cache: "no-store" });
+      const headers = includeArchived ? await getAdminAuthHeaders() : undefined;
+      const res = await fetch(
+        `/api/cagar-budaya${includeArchived ? "?includeArchived=1" : ""}`,
+        { cache: "no-store", headers }
+      );
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.items) && data.items.length > 0) {
           const merged = mergeWithFallbackPhotos(data.items);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          if (!includeArchived) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          }
           return merged;
         }
       }
