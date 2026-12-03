@@ -45,76 +45,72 @@ export default function AdminNavShell({
     <div className="min-h-screen bg-canvas text-ink flex flex-col md:flex-row font-sans">
       {/* ==================== DESKTOP SIDEBAR (md+) ==================== */}
       <aside
-        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 z-30 border-r border-outline bg-surface transition-all duration-200 ${
-          collapsed ? "md:w-[76px]" : "md:w-64"
+        className={`hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 z-30 border-r border-outline bg-surface transition-[width] duration-200 overflow-hidden ${
+          collapsed ? "md:w-[72px]" : "md:w-64"
         }`}
       >
-        {/* Brand Header (Clickable to collapse/expand sidebar) */}
-        <div className={`border-b border-outline ${collapsed ? "p-3" : "p-5"}`}>
+        {/* Brand Header (Clickable to collapse/expand sidebar without shifting icons) */}
+        <div className="h-[76px] px-[18px] border-b border-outline flex items-center shrink-0">
           <button
             type="button"
             onClick={() => setCollapsed((prev) => !prev)}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
             title={collapsed ? "Perluas Sidebar" : "Ciutkan Sidebar"}
-            className={`w-full flex items-center gap-2.5 rounded-xl p-1 -m-1 hover:bg-surface-raised/70 transition-colors cursor-pointer ${
-              collapsed ? "justify-center" : "text-left"
-            }`}
+            className="w-full flex items-center gap-2.5 rounded-xl py-1 hover:bg-surface-raised/70 transition-colors cursor-pointer text-left"
           >
             <div className="w-9 h-9 rounded-xl bg-accent/20 border border-accent/50 flex items-center justify-center text-accent-strong shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            {!collapsed && (
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-semibold text-ink truncate">
-                    Panel Kurator
-                  </span>
-                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-accent/20 text-accent-strong border border-accent/30">
-                    ADMIN
-                  </span>
-                </div>
-                <p
-                  className={`${typography.styles.eyebrow} text-status-city flex items-center gap-1 mt-0.5`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse shrink-0" />
-                  <span>Supabase Aktif</span>
-                </p>
+            <div
+              className={`min-w-0 transition-opacity duration-150 ${
+                collapsed ? "opacity-0 pointer-events-none" : "opacity-100"
+              }`}
+            >
+              <div className="flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-sm font-semibold text-ink truncate">
+                  Panel Kurator
+                </span>
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-accent/20 text-accent-strong border border-accent/30">
+                  ADMIN
+                </span>
               </div>
-            )}
+              <p
+                className={`${typography.styles.eyebrow} text-status-city flex items-center gap-1 mt-0.5 whitespace-nowrap`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse shrink-0" />
+                <span>Supabase Aktif</span>
+              </p>
+            </div>
           </button>
         </div>
 
         {/* Navigation Groups */}
         <nav
           aria-label="Navigasi Admin Desktop"
-          className={`flex-1 overflow-y-auto space-y-6 ${
-            collapsed ? "p-3" : "p-4"
-          }`}
+          className="flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-6"
         >
           {/* Menu Utama */}
           <div className="space-y-1.5">
-            {!collapsed && (
-              <div className="px-2.5 text-[10px] font-mono uppercase tracking-widest text-ink-muted">
-                Menu Utama
-              </div>
-            )}
+            <div className="h-4 flex items-center px-2.5 text-[10px] font-mono uppercase tracking-widest text-ink-muted whitespace-nowrap">
+              {collapsed ? (
+                <span className="w-full border-t border-outline/70" />
+              ) : (
+                "Menu Utama"
+              )}
+            </div>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               title={`Inventaris Situs (${totalCount})`}
-              className={`w-full flex items-center rounded-xl bg-accent/15 border border-accent/40 text-xs font-semibold text-accent-strong cursor-pointer ${
-                collapsed
-                  ? "justify-center p-2.5"
-                  : "justify-between gap-2.5 px-3 py-2.5"
-              }`}
+              className="w-full h-10 px-3 flex items-center justify-between gap-2.5 rounded-xl bg-accent/15 border border-accent/40 text-xs font-semibold text-accent-strong cursor-pointer whitespace-nowrap"
             >
-              <span className="flex items-center gap-2.5">
+              <span className="flex items-center gap-2.5 min-w-0">
                 <LayoutList className="w-4 h-4 text-accent shrink-0" />
-                {!collapsed && <span>Inventaris Situs</span>}
+                {!collapsed && <span className="truncate">Inventaris Situs</span>}
               </span>
               {!collapsed && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-accent/20">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-accent/20 shrink-0">
                   {totalCount}
                 </span>
               )}
@@ -124,57 +120,49 @@ export default function AdminNavShell({
               type="button"
               onClick={onOpenBigScreen}
               title="Layar Lebar (Suite)"
-              className={`w-full flex items-center gap-2.5 rounded-xl border border-transparent hover:border-outline hover:bg-surface-raised text-xs font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer ${
-                collapsed ? "justify-center p-2.5" : "px-3 py-2.5"
-              }`}
+              className="w-full h-10 px-3 flex items-center gap-2.5 rounded-xl border border-transparent hover:border-outline hover:bg-surface-raised text-xs font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer whitespace-nowrap"
             >
               <Sparkles className="w-4 h-4 text-accent shrink-0" />
-              {!collapsed && <span>Layar Lebar (Suite)</span>}
+              {!collapsed && <span className="truncate">Layar Lebar (Suite)</span>}
             </button>
           </div>
 
           {/* Aksi Cepat */}
           <div className="space-y-1.5">
-            {!collapsed && (
-              <div className="px-2.5 text-[10px] font-mono uppercase tracking-widest text-ink-muted">
-                Aksi Cepat
-              </div>
-            )}
+            <div className="h-4 flex items-center px-2.5 text-[10px] font-mono uppercase tracking-widest text-ink-muted whitespace-nowrap">
+              {collapsed ? (
+                <span className="w-full border-t border-outline/70" />
+              ) : (
+                "Aksi Cepat"
+              )}
+            </div>
             <button
               type="button"
               onClick={onCreateNew}
               title="Tambah Bangunan Baru"
-              className={`w-full flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast text-xs font-semibold hover:brightness-110 shadow-md shadow-accent/20 transition-all cursor-pointer ${
-                collapsed ? "justify-center p-2.5" : "px-3 py-2.5"
-              }`}
+              className="w-full h-10 px-3 flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast text-xs font-semibold hover:brightness-110 shadow-md shadow-accent/20 transition-all cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-4 h-4 shrink-0" />
-              {!collapsed && <span>Tambah Bangunan Baru</span>}
+              {!collapsed && <span className="truncate">Tambah Bangunan Baru</span>}
             </button>
 
             <button
               type="button"
               onClick={onExportJSON}
               title="Cadangan JSON"
-              className={`w-full flex items-center gap-2.5 rounded-xl border border-outline bg-surface hover:border-accent text-xs font-medium text-ink-secondary hover:text-accent-strong transition-colors cursor-pointer ${
-                collapsed ? "justify-center p-2.5" : "px-3 py-2.5"
-              }`}
+              className="w-full h-10 px-3 flex items-center gap-2.5 rounded-xl border border-outline bg-surface hover:border-accent text-xs font-medium text-ink-secondary hover:text-accent-strong transition-colors cursor-pointer whitespace-nowrap"
             >
               <Download className="w-4 h-4 shrink-0" />
-              {!collapsed && <span>Cadangan JSON</span>}
+              {!collapsed && <span className="truncate">Cadangan JSON</span>}
             </button>
           </div>
         </nav>
 
         {/* System Footer */}
-        <div className={`border-t border-outline space-y-2 ${collapsed ? "p-3" : "p-4"}`}>
-          <div
-            className={`flex items-center py-1 ${
-              collapsed ? "justify-center" : "justify-between px-2"
-            }`}
-          >
+        <div className="p-4 border-t border-outline space-y-2 shrink-0">
+          <div className="h-9 flex items-center justify-between px-0.5 whitespace-nowrap">
             {!collapsed && (
-              <span className="text-xs text-ink-secondary">Tampilan Tema</span>
+              <span className="text-xs text-ink-secondary pl-2">Tampilan Tema</span>
             )}
             <ThemeSwitcher />
           </div>
@@ -182,24 +170,20 @@ export default function AdminNavShell({
           <Link
             href="/"
             title="Lihat Situs Publik"
-            className={`w-full flex items-center gap-2.5 rounded-xl border border-outline bg-surface-raised/60 hover:border-accent text-xs font-medium text-ink-secondary hover:text-ink transition-colors ${
-              collapsed ? "justify-center p-2.5" : "px-3 py-2"
-            }`}
+            className="w-full h-10 px-3 flex items-center gap-2.5 rounded-xl border border-outline bg-surface-raised/60 hover:border-accent text-xs font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Lihat Situs Publik</span>}
+            {!collapsed && <span className="truncate">Lihat Situs Publik</span>}
           </Link>
 
           <button
             type="button"
             onClick={onLogout}
             title="Keluar"
-            className={`w-full flex items-center gap-2.5 rounded-xl border border-danger/40 bg-danger-surface/20 hover:bg-danger-surface/40 text-xs font-medium text-danger transition-colors cursor-pointer ${
-              collapsed ? "justify-center p-2.5" : "px-3 py-2"
-            }`}
+            className="w-full h-10 px-3 flex items-center gap-2.5 rounded-xl border border-danger/40 bg-danger-surface/20 hover:bg-danger-surface/40 text-xs font-medium text-danger transition-colors cursor-pointer whitespace-nowrap"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            {!collapsed && <span>Keluar</span>}
+            {!collapsed && <span className="truncate">Keluar</span>}
           </button>
         </div>
       </aside>
@@ -228,8 +212,8 @@ export default function AdminNavShell({
 
       {/* ==================== MAIN WORKSPACE ==================== */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${
-          collapsed ? "md:pl-[76px]" : "md:pl-64"
+        className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ${
+          collapsed ? "md:pl-[72px]" : "md:pl-64"
         }`}
       >
         {children}
