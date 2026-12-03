@@ -163,10 +163,11 @@ export default function SpotlightTab({
               <button
                 type="button"
                 onClick={() => onEditItem(currentBuilding)}
-                className="px-2.5 py-1 rounded bg-accent/20 hover:bg-accent text-accent-strong hover:text-accent-contrast border border-accent/50 text-[10px] font-mono flex items-center gap-1 transition-all cursor-pointer"
+                className="px-2.5 py-1 rounded bg-accent/20 hover:bg-accent text-accent-strong hover:text-accent-contrast border border-accent/50 text-[10px] font-mono flex items-center gap-1 transition-all cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Edit3 className="w-3 h-3" />
-                <span>Edit Langsung (Live)</span>
+                <Edit3 className="w-3 h-3 shrink-0" />
+                <span className="sm:hidden">Edit Live</span>
+                <span className="hidden sm:inline">Edit Langsung (Live)</span>
               </button>
             </div>
             <p className="text-sm text-ink-secondary leading-relaxed font-light max-h-36 overflow-y-auto">

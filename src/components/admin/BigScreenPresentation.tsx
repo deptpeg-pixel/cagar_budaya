@@ -167,7 +167,7 @@ export default function BigScreenPresentation({
                 BIG SCREEN SUITE
               </span>
             </div>
-            <div className="text-[10px] font-mono text-ink-secondary flex items-center gap-2">
+            <div className="hidden sm:flex text-[10px] font-mono text-ink-secondary items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse shrink-0" />
               <span className="hidden md:inline truncate">
                 PRESIDIUM & DEWAN KURATOR ARSIP
@@ -182,52 +182,56 @@ export default function BigScreenPresentation({
         </div>
 
         {/* Center Presentation Mode Switcher */}
-        <div className="order-3 w-full lg:order-none lg:w-auto flex items-center bg-surface border border-outline rounded-xl p-1 shadow-inner overflow-x-auto scrollbar-none">
+        <div className="order-3 w-full lg:order-none lg:w-auto grid grid-cols-3 lg:flex items-center bg-surface border border-outline rounded-xl p-1 shadow-inner">
           <button
             type="button"
             onClick={() => setActiveTab("spotlight")}
-            className={`flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            className={`whitespace-nowrap px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === "spotlight"
                 ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
                 : "text-ink-secondary hover:text-ink"
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Teater Spotlight</span>
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Spotlight</span>
+            <span className="hidden sm:inline">Teater Spotlight</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("warroom")}
-            className={`flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            className={`whitespace-nowrap px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === "warroom"
                 ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
                 : "text-ink-secondary hover:text-ink"
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>War Room Analitik</span>
+            <BarChart3 className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Analitik</span>
+            <span className="hidden sm:inline">War Room Analitik</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("map")}
-            className={`flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            className={`whitespace-nowrap px-2 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === "map"
                 ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
                 : "text-ink-secondary hover:text-ink"
             }`}
           >
-            <MapPin className="w-3.5 h-3.5" />
-            <span>Radar Sebaran GPS</span>
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden">Peta GPS</span>
+            <span className="hidden sm:inline">Radar Sebaran GPS</span>
           </button>
         </div>
 
         {/* Right Tools & Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {activeTab === "spotlight" && (
             <button
               type="button"
               onClick={() => setIsPlaying(!isPlaying)}
-              className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+              aria-label={isPlaying ? "Jeda Auto-Tur" : "Mulai Auto-Tur"}
+              className={`p-2 sm:px-3 sm:py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
                 isPlaying
                   ? "bg-status-city/20 border-status-city/60 text-status-city-strong"
                   : "bg-surface-raised border-outline text-ink-secondary hover:border-accent"
@@ -235,11 +239,13 @@ export default function BigScreenPresentation({
               title="Auto-play tur presentasi setiap 8 detik (P)"
             >
               {isPlaying ? (
-                <Pause className="w-3.5 h-3.5 text-status-city" />
+                <Pause className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-status-city" />
               ) : (
-                <Play className="w-3.5 h-3.5 text-accent" />
+                <Play className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-accent" />
               )}
-              <span>{isPlaying ? "Tur Berjalan" : "Auto-Tur"}</span>
+              <span className="hidden sm:inline">
+                {isPlaying ? "Tur Berjalan" : "Auto-Tur"}
+              </span>
             </button>
           )}
 
@@ -247,7 +253,7 @@ export default function BigScreenPresentation({
             type="button"
             onClick={toggleFullscreen}
             aria-label={isFullscreen ? "Keluar dari layar penuh" : "Layar penuh"}
-            className="p-2 rounded-lg bg-surface-raised hover:bg-surface-raised text-ink-secondary hover:text-accent-strong border border-outline transition-colors cursor-pointer"
+            className="hidden sm:inline-flex p-2 rounded-lg bg-surface-raised hover:bg-surface-raised text-ink-secondary hover:text-accent-strong border border-outline transition-colors cursor-pointer"
             title="Layar Penuh (F)"
           >
             {isFullscreen ? (
