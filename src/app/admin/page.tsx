@@ -63,12 +63,21 @@ export default function AdminDashboardPage() {
 
   // Check auth
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem("admin_logged_in") === "true";
-    if (!isLoggedIn) {
-      router.push("/admin/login");
-      return;
-    }
-    loadData();
+    const verifySession = async () => {
+      if (!isSupabaseConfigured || !supabase) {
+        router.push("/admin/login");
+        return;
+      }
+      const { data } = await supabase.auth.getSession();
+      const role = data.session?.user.app_metadata.role;
+      if (!data.session || (role && role !== "admin" && role !== "administrator")) {
+        await supabase.auth.signOut();
+        router.push("/admin/login");
+        return;
+      }
+      loadData();
+    };
+    verifySession();
   }, [router]);
 
   const loadData = async () => {
@@ -87,7 +96,6 @@ export default function AdminDashboardPage() {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     }
-    localStorage.removeItem("admin_logged_in");
     router.push("/");
   };
 
@@ -307,7 +315,7 @@ export default function AdminDashboardPage() {
                 </h1>
                 <p className="text-[10px] text-[#52b788] flex items-center gap-1 font-mono">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#52b788] animate-pulse" />
-                  <span>Supabase Cloud & Storage Aktif (pcwxtjfpbokwxhsyhyvi)</span>
+                  <span>Supabase Cloud & Storage Aktif</span>
                 </p>
               </div>
             </div>

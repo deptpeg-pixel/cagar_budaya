@@ -204,50 +204,55 @@ export default function MapInteractive({
       const popupContent = document.createElement("div");
       popupContent.className = "p-1 font-sans";
       popupContent.style.minWidth = "220px";
-      popupContent.innerHTML = `
-        ${
-          photoUrl
-            ? `<img src="${photoUrl}" alt="" onerror="this.style.display='none'" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px;" />`
-            : ""
+
+      if (photoUrl) {
+        try {
+          const parsedUrl = new URL(photoUrl);
+          if (parsedUrl.protocol === "https:" &&
+              (parsedUrl.hostname.endsWith(".supabase.co") ||
+               parsedUrl.hostname === "images.unsplash.com")) {
+            const image = document.createElement("img");
+            image.src = parsedUrl.toString();
+            image.alt = "";
+            image.onerror = () => { image.style.display = "none"; };
+            image.style.cssText =
+              "width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px;";
+            popupContent.appendChild(image);
+          }
+        } catch {
+          // Ignore invalid media URLs
         }
-        <div style="font-size:10px;text-transform:uppercase;font-weight:700;color:${getStatusColor(
-          b.status
-        )};letter-spacing:1px;margin-bottom:2px;">
-          ${b.status} · NO. ${String(b.no).padStart(2, "0")}
-        </div>
-        <div style="font-weight:700;font-size:14px;color:var(--foreground);line-height:1.25;margin-bottom:4px;">
-          ${b.nama}
-        </div>
-        <div style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">
-          ${b.alamat || "Alamat belum tercatat"}
-        </div>
-        <button id="btn-popup-${b.id}" style="
-          width: 100%;
-          background: #d4af37;
-          color: #0b0a08;
-          font-weight: 700;
-          font-size: 11px;
-          padding: 7px 10px;
-          border-radius: 6px;
-          border: none;
-          cursor: pointer;
-        ">
-          Buka Detail Gedung ➔
-        </button>
-      `;
+      }
+
+      const status = document.createElement("div");
+      status.style.cssText =
+        "font-size:10px;text-transform:uppercase;font-weight:700;letter-spacing:1px;margin-bottom:2px;";
+      status.style.color = getStatusColor(b.status);
+      status.textContent = `${b.status} · NO. ${String(b.no).padStart(2, "0")}`;
+      popupContent.appendChild(status);
+
+      const name = document.createElement("div");
+      name.style.cssText =
+        "font-weight:700;font-size:14px;color:var(--foreground);line-height:1.25;margin-bottom:4px;";
+      name.textContent = b.nama;
+      popupContent.appendChild(name);
+
+      const address = document.createElement("div");
+      address.style.cssText =
+        "font-size:11px;color:var(--text-secondary);margin-bottom:8px;";
+      address.textContent = b.alamat || "Alamat belum tercatat";
+      popupContent.appendChild(address);
+
+      const button = document.createElement("button");
+      button.style.cssText =
+        "width:100%;background:#d4af37;color:#0b0a08;font-weight:700;font-size:11px;padding:7px 10px;border-radius:6px;border:none;cursor:pointer;";
+      button.textContent = "Buka Detail Gedung ➔";
+      button.addEventListener("click", () => {
+        if (onSelectRef.current) onSelectRef.current(b.id);
+      });
+      popupContent.appendChild(button);
 
       marker.bindPopup(popupContent);
-
-      marker.on("popupopen", () => {
-        const btn = document.getElementById(`btn-popup-${b.id}`);
-        if (btn) {
-          btn.onclick = () => {
-            if (onSelectRef.current) {
-              onSelectRef.current(b.id);
-            }
-          };
-        }
-      });
 
       markersMap[b.id] = marker;
     });

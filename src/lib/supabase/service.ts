@@ -1,7 +1,15 @@
 import { CagarBudayaItem, FotoBangunan } from "@/lib/types";
 import { INITIAL_CAGAR_BUDAYA } from "@/data/initialData";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "cagar_budaya_gpib_data_v3";
+
+async function getAdminAuthHeaders(): Promise<Record<string, string>> {
+  if (!isSupabaseConfigured || !supabase) return {};
+  const { data } = await supabase.auth.getSession();
+  const accessToken = data.session?.access_token;
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+}
 
 function mergeWithFallbackPhotos(items: CagarBudayaItem[]): CagarBudayaItem[] {
   return items.map((item) => {
@@ -58,7 +66,10 @@ export async function saveBangunanItem(
     try {
       const res = await fetch("/api/cagar-budaya", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(await getAdminAuthHeaders()),
+        },
         body: JSON.stringify(item),
       });
       const data = await res.json();
@@ -88,6 +99,7 @@ export async function deleteBangunanItem(
         `/api/cagar-budaya?id=${encodeURIComponent(id)}`,
         {
           method: "DELETE",
+          headers: await getAdminAuthHeaders(),
         }
       );
       const data = await res.json();
@@ -136,6 +148,7 @@ export async function uploadBangunanMediaBatch(
 
       const res = await fetch("/api/upload", {
         method: "POST",
+        headers: await getAdminAuthHeaders(),
         body: formData,
       });
 
@@ -169,7 +182,10 @@ export async function seedInitialDataToSupabase(): Promise<{
 }> {
   if (typeof window !== "undefined") {
     try {
-      const res = await fetch("/api/cagar-budaya", { method: "PUT" });
+      const res = await fetch("/api/cagar-budaya", {
+        method: "PUT",
+        headers: await getAdminAuthHeaders(),
+      });
       const data = await res.json();
       if (res.ok && data.success) {
         localStorage.setItem(

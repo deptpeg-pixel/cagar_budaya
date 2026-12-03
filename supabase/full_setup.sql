@@ -54,27 +54,45 @@ DROP POLICY IF EXISTS "Admin can insert cagar budaya" ON public.bangunan_cagar_b
 CREATE POLICY "Admin can insert cagar budaya"
   ON public.bangunan_cagar_budaya FOR INSERT
   TO authenticated
-  WITH CHECK (true);
+  WITH CHECK (
+    COALESCE(auth.jwt()->'app_metadata'->>'role', '')
+    IN ('admin', 'administrator')
+  );
 
 DROP POLICY IF EXISTS "Admin can update cagar budaya" ON public.bangunan_cagar_budaya;
 CREATE POLICY "Admin can update cagar budaya"
   ON public.bangunan_cagar_budaya FOR UPDATE
   TO authenticated
-  USING (true)
-  WITH CHECK (true);
+  USING (
+    COALESCE(auth.jwt()->'app_metadata'->>'role', '')
+    IN ('admin', 'administrator')
+  )
+  WITH CHECK (
+    COALESCE(auth.jwt()->'app_metadata'->>'role', '')
+    IN ('admin', 'administrator')
+  );
 
 DROP POLICY IF EXISTS "Admin can delete cagar budaya" ON public.bangunan_cagar_budaya;
 CREATE POLICY "Admin can delete cagar budaya"
   ON public.bangunan_cagar_budaya FOR DELETE
   TO authenticated
-  USING (true);
+  USING (
+    COALESCE(auth.jwt()->'app_metadata'->>'role', '')
+    IN ('admin', 'administrator')
+  );
 
 DROP POLICY IF EXISTS "Admin can manage fotos" ON public.bangunan_fotos;
 CREATE POLICY "Admin can manage fotos"
   ON public.bangunan_fotos FOR ALL
   TO authenticated
-  USING (true)
-  WITH CHECK (true);
+  USING (
+    COALESCE(auth.jwt()->'app_metadata'->>'role', '')
+    IN ('admin', 'administrator')
+  )
+  WITH CHECK (
+    COALESCE(auth.jwt()->'app_metadata'->>'role', '')
+    IN ('admin', 'administrator')
+  );
 
 
 -- ====================================================================

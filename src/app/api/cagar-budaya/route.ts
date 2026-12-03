@@ -4,6 +4,7 @@ import {
   ensureMediaBucket,
   MEDIA_BUCKET,
   CLOUD_DB_PATH,
+  requireAdmin,
 } from "@/lib/supabase/server";
 import { INITIAL_CAGAR_BUDAYA } from "@/data/initialData";
 import { CagarBudayaItem, FotoBangunan } from "@/lib/types";
@@ -148,6 +149,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const item = (await req.json()) as CagarBudayaItem;
     if (!item || !item.id || !item.nama) {
@@ -232,6 +236,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
@@ -258,7 +265,10 @@ export async function DELETE(req: NextRequest) {
   }
 }
 
-export async function PUT() {
+export async function PUT(req: NextRequest) {
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const supabase = getSupabaseAdmin();
     let postgresSeeded = false;

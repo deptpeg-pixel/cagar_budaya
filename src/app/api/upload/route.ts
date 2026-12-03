@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ensureMediaBucket, MEDIA_BUCKET } from "@/lib/supabase/server";
+import { ensureMediaBucket, MEDIA_BUCKET, requireAdmin } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +8,9 @@ const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 const MAX_GENERAL_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
 
 export async function POST(req: NextRequest) {
+  const authError = await requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const formData = await req.formData();
     const files = formData.getAll("files") as File[];

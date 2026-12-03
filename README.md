@@ -16,7 +16,7 @@ Aplikasi web modern berbasis **Next.js 15/16 + React 19 + Tailwind CSS + Supabas
 * **Cetak Dokumen & PDF**: Dukungan *print-ready* CSS.
 
 ### 2. Ranah Admin (CRUD Sederhana & Aman)
-* **Login Admin Sederhana** (`/admin/login`): Autentikasi menggunakan Supabase Auth (atau password demo `admin123` untuk pengujian lokal).
+* **Login Admin** (`/admin/login`): Autentikasi menggunakan Supabase Auth dan otorisasi peran administrator server-side.
 * **Dashboard Kelola Data** (`/admin`):
   * **Create**: Tambah bangunan cagar budaya baru.
   * **Read**: Ringkasan statistik, filter, dan tabel data lengkap.
@@ -40,7 +40,11 @@ Aplikasi web modern berbasis **Next.js 15/16 + React 19 + Tailwind CSS + Supabas
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxxxxxx.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+   SUPABASE_SECRET_KEY=sb_secret_xxxxxxxxxxxxxxxxx
+   ADMIN_EMAILS=admin@gpib.or.id
    ```
+
+Tetapkan `app_metadata.role = "admin"` pada akun Supabase atau gunakan `ADMIN_EMAILS` sebagai allowlist server-side.
 
 > **Catatan**: Jika environment Supabase belum diisi, aplikasi akan tetap berjalan dengan aman menggunakan data bawaan (`src/data/initialData.ts`) dan penyimpanan peramban lokal.
 
@@ -55,7 +59,7 @@ npm run dev
 # Buka http://localhost:3000 di peramban Anda
 ```
 
-Untuk masuk ke panel admin lokal, kunjungi `http://localhost:3000/admin/login` (Gunakan password demo: `admin123`).
+Untuk masuk ke panel admin, kunjungi `http://localhost:3000/admin/login` menggunakan akun yang berhak.
 
 ---
 
@@ -71,4 +75,6 @@ Untuk masuk ke panel admin lokal, kunjungi `http://localhost:3000/admin/login` (
 3. Pada bagian **Environment Variables** di Vercel, tambahkan:
    * `NEXT_PUBLIC_SUPABASE_URL` = (URL Supabase Anda)
    * `NEXT_PUBLIC_SUPABASE_ANON_KEY` = (Anon Key Supabase Anda)
+   * `SUPABASE_SECRET_KEY` = (Secret/Service Role Key Supabase Anda)
+   * `ADMIN_EMAILS` = (Email administrator dipisahkan koma)
 4. Klik **Deploy**! Proyek akan otomatis online dalam waktu kurang dari 2 menit.

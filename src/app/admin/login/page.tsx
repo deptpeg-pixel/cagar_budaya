@@ -31,20 +31,11 @@ export default function AdminLoginPage() {
         }
 
         if (data.session) {
-          // Success
-          localStorage.setItem("admin_logged_in", "true");
           router.push("/admin");
           return;
         }
       } else {
-        // Demo / Fallback login mode if Supabase env is not yet configured
-        if (password === "admin123" || (email && password)) {
-          localStorage.setItem("admin_logged_in", "true");
-          router.push("/admin");
-          return;
-        } else {
-          setErrorMsg("Gunakan password demo: 'admin123' untuk mode pengembangan lokal.");
-        }
+        setErrorMsg("Supabase belum dikonfigurasi. Atur variabel lingkungan Supabase terlebih dahulu.");
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Gagal masuk ke sistem admin";
@@ -143,7 +134,7 @@ export default function AdminLoginPage() {
               <span className="text-[#52b788]">● Terhubung ke Supabase Auth</span>
             ) : (
               <span className="text-[#e6c875]">
-                Mode Lokal (Password demo: <code className="bg-[#201d17] px-1.5 py-0.5 rounded">admin123</code>)
+                Supabase belum dikonfigurasi
               </span>
             )}
           </p>
