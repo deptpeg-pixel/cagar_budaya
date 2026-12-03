@@ -366,14 +366,14 @@ export default function DeckView({
               </div>
 
               {/* Status Legend */}
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              <div className="flex flex-nowrap items-center justify-between sm:justify-start gap-1 sm:gap-2 overflow-x-auto scrollbar-none text-[10px] sm:text-[11px] font-mono">
                 {STATUS_LIST.map((st) => (
                   <span
                     key={st}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-surface border border-outline"
+                    className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-surface border border-outline whitespace-nowrap shrink-0"
                   >
                     <span
-                      className="w-2.5 h-2.5 rounded-full"
+                      className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: getStatusColor(st) }}
                     />
                     <span className="text-ink-secondary">{st.toUpperCase()}</span>
