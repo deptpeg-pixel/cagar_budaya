@@ -14,8 +14,7 @@ import {
   ChevronRight,
   BookOpen,
   Eye,
-  RotateCcw,
-  Layers
+  RotateCcw
 } from "lucide-react";
 import { CagarBudayaItem, CagarBudayaStatus } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
@@ -34,7 +33,6 @@ interface CatalogViewProps {
   items: CagarBudayaItem[];
   initialMonumenId?: string | null;
   onOpenDeckAt: (buildingNo: number) => void;
-  onStartTour?: () => void;
   onOpenStats?: () => void;
   onOpenMapAt: (buildingId: string) => void;
 }
@@ -51,7 +49,6 @@ export default function CatalogView({
   items,
   initialMonumenId = null,
   onOpenDeckAt,
-  onStartTour,
   onOpenStats,
 }: CatalogViewProps) {
   const [search, setSearch] = useState("");
@@ -286,24 +283,15 @@ export default function CatalogView({
               </p>
             </div>
 
-            {/* Primary Call to Actions */}
+            {/* Primary Call to Action */}
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => (onStartTour ? onStartTour() : onOpenDeckAt(1))}
+                onClick={() => scrollToSection("katalog-kurasi")}
                 className="ui-button ui-button-primary text-xs sm:text-sm font-bold cursor-pointer"
               >
-                <Layers className="w-4 h-4" />
-                <span>Mulai Tur Sejarah</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection("katalog-kurasi")}
-                className="ui-button ui-button-secondary text-xs sm:text-sm hover:border-accent cursor-pointer"
-              >
-                <BookOpen className="w-4 h-4 text-accent" />
-                <span>Lihat Daftar Situs</span>
+                <BookOpen className="w-4 h-4" />
+                <span>Jelajahi Daftar Situs</span>
               </button>
             </div>
 

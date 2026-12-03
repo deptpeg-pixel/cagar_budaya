@@ -339,13 +339,14 @@ export function Navbar({
                 ? "Keluar dari Mode Presentasi Tur Sejarah"
                 : "Putar Tur Sejarah (Mode Presentasi)"
             }
-            className={`min-h-10 min-w-10 inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+            className={`min-h-10 min-w-10 lg:px-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl border transition-colors cursor-pointer ${
               viewMode === "deck"
                 ? "border-accent bg-accent/15 text-accent"
                 : "border-transparent text-ink-secondary hover:bg-surface-raised hover:text-ink"
             }`}
           >
-            <MonitorPlay className="h-4 w-4" aria-hidden="true" />
+            <MonitorPlay className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline text-xs font-medium">Tur</span>
           </button>
           <ThemeSwitcher />
           {!appInstalled && (
@@ -404,26 +405,30 @@ export function Navbar({
             <button
               type="button"
               onClick={() => onJumpToSlide("ledger")}
-              aria-current={currentSlideIndex === 1 ? "page" : undefined}
+              aria-current={
+                currentSlideIndex === itemCount + 2 ? "page" : undefined
+              }
               className={`rounded-lg px-3 py-2 text-xs transition-colors ${
-                currentSlideIndex === 1
+                currentSlideIndex === itemCount + 2
                   ? "bg-accent/15 font-semibold text-accent"
                   : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
               }`}
             >
-              Daftar isi
+              Daftar Isi
             </button>
             <button
               type="button"
               onClick={() => onJumpToSlide("map")}
-              aria-current={currentSlideIndex === 2 ? "page" : undefined}
+              aria-current={
+                currentSlideIndex === itemCount + 1 ? "page" : undefined
+              }
               className={`rounded-lg px-3 py-2 text-xs transition-colors ${
-                currentSlideIndex === 2
+                currentSlideIndex === itemCount + 1
                   ? "bg-accent/15 font-semibold text-accent"
                   : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
               }`}
             >
-              Peta
+              Sebaran
             </button>
             <button
               type="button"

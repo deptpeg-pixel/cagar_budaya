@@ -5,14 +5,13 @@ import {
   ChevronLeft, 
   ChevronRight, 
   MapPin, 
-  Image as ImageIcon,
   ArrowUpDown,
   BookOpen,
-  BarChart2,
   Calendar,
   FileText,
   ExternalLink,
-  Info
+  Info,
+  Share2
 } from "lucide-react";
 import { CagarBudayaItem, CagarBudayaStatus, FotoBangunan } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
@@ -53,8 +52,8 @@ export default function DeckView({
   // Map focus state
   const [focusedBuildingId, setFocusedBuildingId] = useState<string | null>(null);
 
-  // Total slides: Cover (0), Ledger (1), Map (2), Buildings (3 ... 3 + 35 - 1 = 37), Stats (38), Penutup (39)
-  const totalSlides = 3 + items.length + 2;
+  // Total slides: Cover (0), Buildings (1 ... items.length), Map (items.length + 1), Ledger (items.length + 2), Stats (items.length + 3), Penutup (items.length + 4)
+  const totalSlides = 1 + items.length + 4;
 
   // Keyboard navigation
   const handleNext = useCallback(() => {
@@ -79,7 +78,7 @@ export default function DeckView({
         return;
       }
 
-      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
         e.preventDefault();
         handleNext();
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
@@ -102,7 +101,7 @@ export default function DeckView({
   const jumpToBuilding = (no: number) => {
     const index = items.findIndex((b) => b.no === no);
     if (index >= 0) {
-      onSlideChange(3 + index);
+      onSlideChange(1 + index);
     }
   };
 
@@ -201,7 +200,7 @@ export default function DeckView({
               <div className="pt-2 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => onSlideChange(1)}
+                  onClick={() => onSlideChange(items.length + 2)}
                   className="px-4 py-2.5 rounded-xl border border-outline bg-surface hover:border-accent text-ink text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4 text-accent" />
@@ -209,7 +208,7 @@ export default function DeckView({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onSlideChange(2)}
+                  onClick={() => onSlideChange(items.length + 1)}
                   className="px-4 py-2.5 rounded-xl border border-outline bg-surface hover:border-status-provincial text-ink text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <MapPin className="w-4 h-4 text-status-provincial" />
@@ -218,7 +217,7 @@ export default function DeckView({
               </div>
 
               <div className="hidden md:block text-[11px] font-mono text-ink-muted pt-1">
-                PETUNJUK: TEKAN TOMBOL PANAH [←] [→] ATAU SPASI PADA PAPAN KETIK UNTUK NAVIGASI
+                PETUNJUK: TEKAN TOMBOL PANAH [←] [→] PADA PAPAN KETIK UNTUK NAVIGASI
               </div>
             </div>
 
@@ -240,8 +239,8 @@ export default function DeckView({
           </div>
         )}
 
-        {/* ==================== SLIDE 1: DAFTAR ISI / LEDGER ==================== */}
-        {currentSlideIndex === 1 && (
+        {/* ==================== SLIDE: DAFTAR ISI / LEDGER ==================== */}
+        {currentSlideIndex === items.length + 2 && (
           <div className="w-full py-4 space-y-4 animate-fade-in">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-outline pb-4">
               <div>
@@ -353,8 +352,8 @@ export default function DeckView({
           </div>
         )}
 
-        {/* ==================== SLIDE 2: PETA SEBARAN ==================== */}
-        {currentSlideIndex === 2 && (
+        {/* ==================== SLIDE: PETA SEBARAN ==================== */}
+        {currentSlideIndex === items.length + 1 && (
           <div className="w-full py-4 space-y-4 animate-fade-in">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-outline pb-3">
               <div>
@@ -401,9 +400,9 @@ export default function DeckView({
           </div>
         )}
 
-        {/* ==================== SLIDES 3..N: BUILDING DETAIL ==================== */}
-        {currentSlideIndex >= 3 && currentSlideIndex < 3 + items.length && (() => {
-          const bIndex = currentSlideIndex - 3;
+        {/* ==================== SLIDES 1..N: BUILDING DETAIL ==================== */}
+        {currentSlideIndex >= 1 && currentSlideIndex <= items.length && (() => {
+          const bIndex = currentSlideIndex - 1;
           const b = items[bIndex];
           if (!b) return null;
 
@@ -449,19 +448,31 @@ export default function DeckView({
                   {/* Filmstrip thumbnails if multiple photos */}
                   {b.fotos && b.fotos.length > 1 && (
                     <div className="flex items-center gap-2 overflow-x-auto py-1">
-                      {b.fotos.map((foto, fIdx) => (
-                        <button
-                          key={fIdx}
-                          onClick={() => openBuildingLightbox(b, fIdx)}
-                          className="w-14 h-14 rounded-lg border border-outline hover:border-accent overflow-hidden flex-shrink-0 cursor-pointer"
-                        >
-                          <img
-                            src={foto.src}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-                        </button>
-                      ))}
+                      {b.fotos.map((foto, fIdx) => {
+                        const isVideo = /\.(mp4|webm|mov|mkv)(\?.*)?$/i.test(
+                          foto.src
+                        );
+                        return (
+                          <button
+                            key={fIdx}
+                            type="button"
+                            onClick={() => openBuildingLightbox(b, fIdx)}
+                            className="w-14 h-14 rounded-lg border border-outline hover:border-accent overflow-hidden flex-shrink-0 cursor-pointer bg-surface-raised"
+                          >
+                            {isVideo ? (
+                              <div className="w-full h-full flex items-center justify-center text-[10px] font-mono text-accent bg-surface-raised">
+                                ▶ VIDEO
+                              </div>
+                            ) : (
+                              <img
+                                src={foto.src}
+                                alt=""
+                                className="w-full h-full object-cover"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -579,18 +590,48 @@ export default function DeckView({
                       <div className="font-mono text-[11px] text-ink-muted">
                         {b.lat && b.lng ? `${b.lat}, ${b.lng}` : "Koordinat belum disetel"}
                       </div>
-                      {b.lat && b.lng && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {b.lat && b.lng && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setFocusedBuildingId(b.id);
+                                onSlideChange(items.length + 1); // Jump to map slide
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-status-provincial/15 hover:bg-status-provincial/25 text-status-provincial-strong border border-status-provincial/40 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                            >
+                              <MapPin className="w-3 h-3" />
+                              <span>Lihat di Peta Sebaran</span>
+                            </button>
+                            <a
+                              href={`https://www.google.com/maps?q=${b.lat},${b.lng}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-1.5 rounded-lg border border-outline bg-surface-raised hover:border-accent text-ink text-xs font-mono flex items-center gap-1.5 transition-colors"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              <span>Buka Google Maps</span>
+                            </a>
+                          </>
+                        )}
                         <button
+                          type="button"
                           onClick={() => {
-                            setFocusedBuildingId(b.id);
-                            onSlideChange(2); // Jump to map slide
+                            const url = `${window.location.origin}/?monumen=${b.no}`;
+                            const text = `*${b.nama}* (${b.status})\n${b.alamat || ""}\n\nLihat arsip Cagar Budaya GPIB:\n${url}`;
+                            window.open(
+                              `https://wa.me/?text=${encodeURIComponent(text)}`,
+                              "_blank",
+                              "noopener,noreferrer"
+                            );
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-status-provincial/15 hover:bg-status-provincial/25 text-status-provincial-strong border border-status-provincial/40 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg border border-outline bg-surface-raised hover:border-accent text-ink text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <MapPin className="w-3 h-3" />
-                          <span>Lihat di Peta Sebaran</span>
+                          <Share2 className="w-3 h-3 text-accent" />
+                          <span>Bagikan WhatsApp</span>
                         </button>
-                      )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -600,7 +641,7 @@ export default function DeckView({
         })()}
 
         {/* ==================== SLIDE: REKAPITULASI STATS ==================== */}
-        {currentSlideIndex === 3 + items.length && (() => {
+        {currentSlideIndex === items.length + 3 && (() => {
           const counts: Record<string, number> = {
             Nasional: 0,
             Provinsi: 0,

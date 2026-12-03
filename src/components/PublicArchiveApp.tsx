@@ -38,9 +38,9 @@ export default function PublicArchiveApp({
   ) => {
     setViewMode("deck");
     if (kind === "cover") setCurrentSlideIndex(0);
-    else if (kind === "ledger") setCurrentSlideIndex(1);
-    else if (kind === "map") setCurrentSlideIndex(2);
-    else if (kind === "stats") setCurrentSlideIndex(3 + items.length);
+    else if (kind === "map") setCurrentSlideIndex(items.length + 1);
+    else if (kind === "ledger") setCurrentSlideIndex(items.length + 2);
+    else if (kind === "stats") setCurrentSlideIndex(items.length + 3);
     else if (typeof kind === "number") setCurrentSlideIndex(kind);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -50,7 +50,7 @@ export default function PublicArchiveApp({
     const idx = items.findIndex((b) => b.no === buildingNo);
     if (idx >= 0) {
       setViewMode("deck");
-      setCurrentSlideIndex(3 + idx);
+      setCurrentSlideIndex(1 + idx);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -58,7 +58,7 @@ export default function PublicArchiveApp({
   // Jump to Map slide focusing on building
   const handleOpenMapAt = () => {
     setViewMode("deck");
-    setCurrentSlideIndex(2);
+    setCurrentSlideIndex(items.length + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -81,7 +81,6 @@ export default function PublicArchiveApp({
             items={items}
             initialMonumenId={initialMonumenId}
             onOpenDeckAt={handleOpenBuildingInDeck}
-            onStartTour={() => handleJumpToSlide(items.length > 0 ? 3 : 0)}
             onOpenStats={() => handleJumpToSlide("stats")}
             onOpenMapAt={handleOpenMapAt}
           />
