@@ -75,26 +75,31 @@ export default function AdminBuildingFormModal({
         </div>
 
         {/* Modal Tabs */}
-        <div className="px-5 border-b border-outline bg-surface flex items-center gap-4 text-xs font-medium overflow-x-auto scrollbar-none">
+        <div className="px-2 sm:px-5 border-b border-outline bg-surface grid grid-cols-4 sm:flex items-center sm:gap-5 text-[11px] sm:text-xs font-medium shrink-0">
           {(
             [
-              ["info", "1. Data Pokok"],
-              ["narasi", "2. Narasi Sejarah"],
-              ["location", "3. Lokasi & Peta"],
-              ["photos", `4. Galeri Foto (${formData.fotos?.length || 0})`],
-            ] as [AdminFormTab, string][]
-          ).map(([tabKey, label]) => (
+              ["info", "Info", "1. Data Pokok"],
+              ["narasi", "Narasi", "2. Narasi Sejarah"],
+              ["location", "Lokasi", "3. Lokasi & Peta"],
+              [
+                "photos",
+                `Media (${formData.fotos?.length || 0})`,
+                `4. Galeri Foto (${formData.fotos?.length || 0})`,
+              ],
+            ] as [AdminFormTab, string, string][]
+          ).map(([tabKey, mobileLabel, desktopLabel]) => (
             <button
               key={tabKey}
               type="button"
               onClick={() => onTabChange(tabKey)}
-              className={`py-3 border-b-2 whitespace-nowrap transition-all cursor-pointer ${
+              className={`py-3 px-1 sm:px-0 border-b-2 text-center whitespace-nowrap transition-all cursor-pointer ${
                 activeTab === tabKey
                   ? "border-accent text-accent-strong font-semibold"
                   : "border-transparent text-ink-muted hover:text-ink-secondary"
               }`}
             >
-              {label}
+              <span className="sm:hidden">{mobileLabel}</span>
+              <span className="hidden sm:inline">{desktopLabel}</span>
             </button>
           ))}
         </div>
