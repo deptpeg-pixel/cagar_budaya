@@ -283,14 +283,14 @@ export default function CatalogView({
               </p>
             </div>
 
-            {/* Primary Call to Action */}
+            {/* Secondary Ghost Call to Action */}
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => scrollToSection("katalog-kurasi")}
-                className="ui-button ui-button-primary text-xs sm:text-sm font-bold cursor-pointer"
+                className="ui-button ui-button-quiet border-outline/80 hover:border-accent/50 text-xs sm:text-sm font-semibold cursor-pointer"
               >
-                <BookOpen className="w-4 h-4" />
+                <BookOpen className="w-4 h-4 text-accent" />
                 <span>Jelajahi Daftar Situs</span>
               </button>
             </div>
