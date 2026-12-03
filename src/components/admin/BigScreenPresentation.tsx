@@ -152,7 +152,7 @@ export default function BigScreenPresentation({
   return (
     <div className="fixed inset-0 z-50 warroom-bg text-ink flex flex-col overflow-hidden select-none animate-fade-in font-sans">
       {/* ================= TOP EXECUTIVE BAR ================= */}
-      <header className="min-h-14 px-3 py-2 sm:px-6 border-b border-outline bg-surface/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 sm:gap-4 z-20 flex-shrink-0">
+      <header className="min-h-14 px-4 py-3 sm:px-6 sm:py-3.5 border-b border-outline bg-surface/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-3 sm:gap-4 z-20 flex-shrink-0">
         {/* Left Crest & Live Badge */}
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-accent/30 to-surface-hover/20 border border-accent/60 flex items-center justify-center text-accent-strong shadow-lg shadow-accent/20">
@@ -182,7 +182,7 @@ export default function BigScreenPresentation({
         </div>
 
         {/* Center Presentation Mode Switcher */}
-        <div className="order-3 w-full lg:order-none lg:w-auto grid grid-cols-3 lg:flex items-center bg-surface border border-outline rounded-xl p-1 shadow-inner">
+        <div className="order-3 w-full lg:order-none lg:w-auto grid grid-cols-3 lg:flex items-center gap-1 bg-surface border border-outline rounded-xl p-1.5 shadow-inner">
           <button
             type="button"
             onClick={() => setActiveTab("spotlight")}
@@ -276,7 +276,7 @@ export default function BigScreenPresentation({
       </header>
 
       {/* ================= MAIN PRESENTATION CANVAS ================= */}
-      <main className="flex-1 overflow-y-auto lg:overflow-hidden relative p-4 sm:p-6 lg:p-8 flex flex-col justify-between">
+      <main className="flex-1 overflow-y-auto lg:overflow-hidden relative px-5 py-6 sm:p-7 lg:p-8 flex flex-col justify-between">
         {activeTab === "spotlight" && currentBuilding && (
           <SpotlightTab
             items={items}
