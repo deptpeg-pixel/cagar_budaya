@@ -1,4 +1,11 @@
-import { CagarBudayaItem } from "@/lib/types";
+import { CagarBudayaItem, CagarBudayaStatus } from "@/lib/types";
+
+export const STATUS_LIST: CagarBudayaStatus[] = [
+  "Nasional",
+  "Provinsi",
+  "Kota",
+  "Kabupaten",
+];
 
 export interface EraDossier {
   id: "all" | "17" | "18" | "19" | "20";

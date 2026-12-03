@@ -161,7 +161,8 @@ html.light-theme .arch-frame {
   background:
     radial-gradient(circle at 15% 15%, var(--palette-accent-wash) 0%, transparent 40%),
     radial-gradient(circle at 85% 85%, var(--palette-info-wash) 0%, transparent 40%),
-    radial-gradient(circle at 50% 50%, var(--palette-shadow-soft) 0%, var(--palette-canvas) 100%);
+    radial-gradient(circle at 50% 50%, var(--palette-shadow-soft) 0%, transparent 75%),
+    var(--palette-canvas);
 }
 
 .exhibition-bg {

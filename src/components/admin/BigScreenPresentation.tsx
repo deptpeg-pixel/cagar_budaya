@@ -14,15 +14,13 @@ import {
   FileText, 
   Edit3, 
   BarChart3, 
-  Layers, 
-  Compass,
   Sparkles,
   Clock,
   ShieldCheck,
-  Building2,
-  Info
+  Building2
 } from "lucide-react";
-import { CagarBudayaItem, CagarBudayaStatus } from "@/lib/types";
+import { CagarBudayaItem } from "@/lib/types";
+import { STATUS_LIST } from "@/lib/heritage-helpers";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
 import MapInteractive from "@/components/MapInteractive";
 import ArchImage from "@/components/ArchImage";
@@ -56,7 +54,8 @@ export default function BigScreenPresentation({
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
-        }) + " WIB"
+          timeZoneName: "short",
+        })
       );
     };
     updateTime();
@@ -88,11 +87,22 @@ export default function BigScreenPresentation({
     setPhotoIndex(0);
   }, [items.length]);
 
+  // Fullscreen toggle
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
-      } else if (e.key === "ArrowRight" || e.key === " ") {
+      } else if (e.key === "ArrowRight") {
         e.preventDefault();
         handleNext();
       } else if (e.key === "ArrowLeft") {
@@ -106,27 +116,13 @@ export default function BigScreenPresentation({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleNext, handlePrev, onClose]);
-
-  // Fullscreen toggle
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-      setIsFullscreen(true);
-    } else {
-      document.exitFullscreen().catch(() => {});
-      setIsFullscreen(false);
-    }
-  };
+  }, [handleNext, handlePrev, onClose, toggleFullscreen]);
 
   // Status analytics
   const analytics = useMemo(() => {
-    const statusCounts: Record<string, number> = {
-      Nasional: 0,
-      Provinsi: 0,
-      Kota: 0,
-      Kabupaten: 0,
-    };
+    const statusCounts: Record<string, number> = Object.fromEntries(
+      STATUS_LIST.map((st) => [st, 0])
+    );
     let withPhoto = 0;
     let withCoords = 0;
 
@@ -159,33 +155,33 @@ export default function BigScreenPresentation({
     };
   }, [items]);
 
-  const hasPhotos = currentBuilding.fotos && currentBuilding.fotos.length > 0;
-  const currentPhoto = hasPhotos ? currentBuilding.fotos[photoIndex] || currentBuilding.fotos[0] : null;
+  const hasPhotos = Boolean(currentBuilding?.fotos && currentBuilding.fotos.length > 0);
+  const currentPhoto = hasPhotos && currentBuilding ? currentBuilding.fotos[photoIndex] || currentBuilding.fotos[0] : null;
 
   return (
     <div className="fixed inset-0 z-50 warroom-bg text-ink flex flex-col overflow-hidden select-none animate-fade-in font-sans">
       {/* ================= TOP EXECUTIVE BAR ================= */}
-      <header className="h-16 px-6 border-b border-outline bg-surface/90 backdrop-blur-xl flex items-center justify-between gap-4 z-20 flex-shrink-0">
+      <header className="min-h-14 px-3 py-2 sm:px-6 border-b border-outline bg-surface/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 sm:gap-4 z-20 flex-shrink-0">
         {/* Left Crest & Live Badge */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent/30 to-surface-hover/20 border border-accent/60 flex items-center justify-center text-accent-strong shadow-lg shadow-accent/20">
-            <ShieldCheck className="w-5 h-5 text-accent" />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-accent/30 to-surface-hover/20 border border-accent/60 flex items-center justify-center text-accent-strong shadow-lg shadow-accent/20">
+            <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-accent" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-serif font-bold text-sm tracking-wide text-ink shimmer-gold">
+              <span className="font-serif font-bold text-xs sm:text-sm tracking-wide text-ink shimmer-gold truncate">
                 CAGAR BUDAYA GPIB
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-accent/20 text-accent-strong border border-accent/40 text-[9px] font-mono tracking-widest font-bold">
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-accent/20 text-accent-strong border border-accent/40 text-[9px] font-mono tracking-widest font-bold shrink-0">
                 BIG SCREEN SUITE
               </span>
             </div>
             <div className="text-[10px] font-mono text-ink-secondary flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse" />
-              <span>PRESIDIUM & DEWAN KURATOR ARSIP</span>
-              <span>•</span>
-              <span className="text-accent-strong flex items-center gap-1">
-                <Clock className="w-3 h-3 text-accent" />
+              <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse shrink-0" />
+              <span className="hidden md:inline truncate">PRESIDIUM & DEWAN KURATOR ARSIP</span>
+              <span className="hidden md:inline">•</span>
+              <span className="text-accent-strong flex items-center gap-1 whitespace-nowrap">
+                <Clock className="w-3 h-3 text-accent shrink-0" />
                 {currentTime}
               </span>
             </div>
@@ -193,10 +189,11 @@ export default function BigScreenPresentation({
         </div>
 
         {/* Center Presentation Mode Switcher */}
-        <div className="flex items-center bg-surface border border-outline rounded-xl p-1 shadow-inner">
+        <div className="order-3 w-full lg:order-none lg:w-auto flex items-center bg-surface border border-outline rounded-xl p-1 shadow-inner overflow-x-auto scrollbar-none">
           <button
+            type="button"
             onClick={() => setActiveTab("spotlight")}
-            className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === "spotlight"
                 ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
                 : "text-ink-secondary hover:text-ink"
@@ -206,8 +203,9 @@ export default function BigScreenPresentation({
             <span>Teater Spotlight</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("warroom")}
-            className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === "warroom"
                 ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
                 : "text-ink-secondary hover:text-ink"
@@ -217,8 +215,9 @@ export default function BigScreenPresentation({
             <span>War Room Analitik</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab("map")}
-            className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+            className={`flex-1 lg:flex-none whitespace-nowrap px-3 sm:px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
               activeTab === "map"
                 ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
                 : "text-ink-secondary hover:text-ink"
@@ -265,15 +264,15 @@ export default function BigScreenPresentation({
       </header>
 
       {/* ================= MAIN PRESENTATION CANVAS ================= */}
-      <main className="flex-1 overflow-hidden relative p-6 sm:p-8 flex flex-col justify-between">
+      <main className="flex-1 overflow-y-auto lg:overflow-hidden relative p-4 sm:p-6 lg:p-8 flex flex-col justify-between">
         {/* VIEW 1: SPOTLIGHT TEATER (BIG WOW CINEMATIC ARCH) */}
-        {activeTab === "spotlight" && (
-          <div className="h-full flex flex-col justify-between max-w-7xl mx-auto w-full gap-6 animate-fade-in">
+        {activeTab === "spotlight" && currentBuilding && (
+          <div className="lg:h-full flex flex-col justify-between max-w-7xl mx-auto w-full gap-5 lg:gap-6 animate-fade-in">
             {/* Top Spotlight Theater Body */}
-            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center min-h-0">
+            <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center min-h-0">
               {/* Left Column: Monumental Arch Visual */}
-              <div className="lg:col-span-5 h-full flex flex-col items-center justify-center relative space-y-3">
-                <div className="relative w-full max-w-md h-[400px] arch-frame gold-glow-animated group transition-all duration-700">
+              <div className="lg:col-span-5 lg:h-full flex flex-col items-center justify-center relative space-y-3">
+                <div className="relative w-full max-w-sm sm:max-w-md h-[280px] sm:h-[360px] lg:h-[400px] arch-frame gold-glow-animated group transition-all duration-700">
                   {/* Main Image View */}
                   <div className="absolute inset-0 z-0">
                     <ArchImage
@@ -302,9 +301,11 @@ export default function BigScreenPresentation({
                       {currentBuilding.fotos.map((_, pIdx) => (
                         <button
                           key={pIdx}
+                          type="button"
+                          aria-label={`Lihat media ${pIdx + 1}`}
                           onClick={() => setPhotoIndex(pIdx)}
-                          className={`w-2 h-2 rounded-full transition-all ${
-                            pIdx === photoIndex ? "w-5 bg-accent" : "bg-surface-hover"
+                          className={`h-2 rounded-full transition-all cursor-pointer ${
+                            pIdx === photoIndex ? "w-5 bg-accent" : "w-2 bg-surface-hover"
                           }`}
                         />
                       ))}
@@ -447,7 +448,13 @@ export default function BigScreenPresentation({
                     >
                       <div className="w-full h-12 rounded-lg bg-canvas overflow-hidden mb-1 relative">
                         {thumb ? (
-                          <img src={thumb} alt="" className="w-full h-full object-cover" />
+                          /\.(mp4|webm|mov|mkv)(\?.*)?$/i.test(thumb) ? (
+                            <div className="w-full h-full flex items-center justify-center text-[9px] font-mono text-accent bg-surface-raised">
+                              ▶ VIDEO
+                            </div>
+                          ) : (
+                            <img src={thumb} alt="" className="w-full h-full object-cover" />
+                          )
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[9px] font-mono text-ink-muted">
                             NO FOTO
@@ -544,7 +551,7 @@ export default function BigScreenPresentation({
                 </div>
 
                 <div className="space-y-3">
-                  {(["Nasional", "Provinsi", "Kota", "Kabupaten"] as CagarBudayaStatus[]).map((st) => {
+                  {STATUS_LIST.map((st) => {
                     const count = analytics.statusCounts[st] || 0;
                     const pct = Math.round((count / (items.length || 1)) * 100);
                     return (
@@ -632,8 +639,8 @@ export default function BigScreenPresentation({
                 <span className="text-xs font-mono uppercase tracking-widest text-status-provincial font-bold">
                   PETA SEBARAN NASIONAL
                 </span>
-                <h3 className="text-2xl font-serif font-bold text-ink">
-                  Pemetaan 35 Bangunan Cagar Budaya GPIB
+                <h3 className="text-xl sm:text-2xl font-serif font-bold text-ink">
+                  Pemetaan {items.length} Bangunan Cagar Budaya GPIB
                 </h3>
               </div>
               <div className="text-xs font-mono text-ink-secondary">

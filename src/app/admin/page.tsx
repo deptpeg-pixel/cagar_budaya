@@ -38,11 +38,9 @@ import {
 } from "@/lib/supabase/service";
 import { INITIAL_CAGAR_BUDAYA } from "@/data/initialData";
 import { getStatusBadgeClass, padNumber } from "@/lib/utils";
-import { extractFoundedYear } from "@/lib/heritage-helpers";
+import { extractFoundedYear, STATUS_LIST } from "@/lib/heritage-helpers";
 import { typography } from "@/lib/design-tokens/typography";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
-
-const STATUS_LIST: CagarBudayaStatus[] = ["Nasional", "Provinsi", "Kota", "Kabupaten"];
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -662,7 +660,7 @@ export default function AdminDashboardPage() {
 
       {/* ================= EDIT / CREATE MODAL ================= */}
       {editModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="w-full max-w-3xl bg-surface border border-outline rounded-2xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden">
             {/* Modal Header */}
             <div className="p-5 border-b border-outline flex items-center justify-between bg-surface">
@@ -1147,7 +1145,7 @@ export default function AdminDashboardPage() {
 
       {/* ================= DELETE CONFIRM MODAL ================= */}
       {deleteModalOpen && activeItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-4">
           <div className="w-full max-w-md bg-surface border border-danger/40 rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-danger">
               <div className="p-2 rounded-xl bg-danger-surface/50 border border-danger/40">
