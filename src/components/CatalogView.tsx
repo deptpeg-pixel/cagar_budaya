@@ -265,15 +265,26 @@ export default function CatalogView({
               </span>
             </h1>
 
-            <p className={`${typography.styles.narrative} max-w-2xl`}>
-              Menelusuri{" "}
-              <strong className="text-accent-strong font-medium">
-                {items.length} bangunan cagar budaya bersejarah
-              </strong>{" "}
-              — dari dinding batu bata Barok abad ke-17, kubah tembaga abad ke-18,
-              rotunda klasik abad ke-19, hingga Art Deco tropis abad ke-20 yang
-              tetap hidup melayani umat di seluruh Indonesia.
-            </p>
+            <div className="space-y-3 max-w-2xl">
+              <p className={typography.styles.narrative}>
+                Lebih dari tiga abad lamanya, gedung-gedung gereja bersejarah ini
+                berdiri menjadi penanda zaman di jantung kota-kota tua Nusantara —
+                dari dinding batu bata Barok abad ke-17 di tepian Batavia, kemegahan
+                kubah tembaga abad ke-18, rotunda klasik serta menara Neo-Gotik abad
+                ke-19, hingga langgam Art Deco tropis karya arsitek terkemuka abad
+                ke-20.
+              </p>
+
+              <p className="border-l-2 border-accent/70 pl-3.5 text-xs sm:text-sm italic text-ink-secondary leading-relaxed">
+                Sebanyak{" "}
+                <strong className="not-italic text-accent-strong font-semibold">
+                  {items.length} situs cagar budaya GPIB
+                </strong>{" "}
+                ini bukan sekadar monumen batu dan kayu — melainkan ruang hidup
+                tempat iman, sejarah kota, dan warisan arsitektur bangsa terus
+                dirawat serta menjadi berkat bagi generasi mendatang.
+              </p>
+            </div>
 
             {/* Primary Call to Actions */}
             <div className="flex flex-wrap items-center gap-2.5">
@@ -566,28 +577,8 @@ export default function CatalogView({
         </div>
       </section>
 
-      {/* ==================== 2. ARCHITECTURAL FRIEZE TICKER ==================== */}
-      <div className="w-full border-y border-outline bg-canvas/95 py-3 overflow-hidden">
-        <div className="animate-marquee flex items-center gap-8 text-xs font-mono text-ink-secondary">
-          {[...items.slice(0, 12), ...items.slice(0, 12)].map((b, i) => (
-            <button
-              key={`${b.id}-${i}`}
-              onClick={() => openMonumentExhibition(b)}
-              className="flex items-center gap-2.5 hover:text-accent-strong transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span className="text-accent">✦</span>
-              <span className="font-bold text-ink">#{padNumber(b.no)}</span>
-              <span>{b.nama.toUpperCase()}</span>
-              <span className="px-2 py-0.5 rounded bg-surface-raised border border-outline text-[10px] text-accent">
-                {b.didirikan || b.status}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ==================== 3. KRONOLOGI LINTAS EMPAT ABAD ==================== */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4 sm:pt-14 space-y-5">
+      {/* ==================== 2. KRONOLOGI LINTAS EMPAT ABAD ==================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4 sm:pt-12 border-t border-outline space-y-5">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="text-xs font-mono uppercase tracking-widest text-accent flex items-center gap-1.5 mb-1">
