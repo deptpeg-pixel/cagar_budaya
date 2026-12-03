@@ -28,6 +28,7 @@ import {
 import MapInteractive from "./MapInteractive";
 import BuildingExhibitionModal from "./BuildingExhibitionModal";
 import ArchImage from "./ArchImage";
+import CustomSelect from "./ui/CustomSelect";
 
 interface CatalogViewProps {
   items: CagarBudayaItem[];
@@ -837,35 +838,35 @@ export default function CatalogView({
             </div>
 
             <div className="grid grid-cols-2 md:flex shrink-0 items-center gap-2">
-              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary min-w-0">
-                <MapPin className="w-3.5 h-3.5 text-status-provincial shrink-0" />
-                <select
-                  aria-label="Saring berdasarkan wilayah atau kota"
-                  value={activeRegion}
-                  onChange={(e) => setActiveRegion(e.target.value)}
-                  className="w-full md:max-w-[124px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium truncate"
-                >
-                  {availableRegions.map((region) => (
-                    <option key={region} value={region} className="bg-surface">
-                      {region === "Semua" ? "Semua Kota" : region}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <CustomSelect
+                ariaLabel="Saring berdasarkan wilayah atau kota"
+                value={activeRegion}
+                onChange={setActiveRegion}
+                icon={
+                  <MapPin className="w-3.5 h-3.5 text-status-provincial shrink-0" />
+                }
+                buttonClassName="font-medium md:max-w-[160px]"
+                options={availableRegions.map((region) => ({
+                  value: region,
+                  label: region === "Semua" ? "Semua Kota" : region,
+                }))}
+              />
 
-              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary min-w-0">
-                <ArrowUpDown className="w-3.5 h-3.5 text-accent shrink-0" />
-                <select
-                  aria-label="Urutkan koleksi"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as "no" | "nama" | "tahun")}
-                  className="w-full md:max-w-[96px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium"
-                >
-                  <option value="no" className="bg-surface">Nomor</option>
-                  <option value="tahun" className="bg-surface">Tahun</option>
-                  <option value="nama" className="bg-surface">Nama</option>
-                </select>
-              </div>
+              <CustomSelect
+                ariaLabel="Urutkan koleksi"
+                value={sortBy}
+                onChange={(val) =>
+                  setSortBy(val as "no" | "nama" | "tahun")
+                }
+                icon={<ArrowUpDown className="w-3.5 h-3.5 text-accent shrink-0" />}
+                buttonClassName="font-medium md:max-w-[125px]"
+                menuAlign="right"
+                options={[
+                  { value: "no", label: "Nomor" },
+                  { value: "tahun", label: "Tahun" },
+                  { value: "nama", label: "Nama" },
+                ]}
+              />
             </div>
           </div>
         </div>

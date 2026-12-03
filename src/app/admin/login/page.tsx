@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, Lock, Mail, ArrowLeft, KeyRound, AlertCircle } from "lucide-react";
+import { Lock, Mail, ArrowLeft, KeyRound, AlertCircle } from "lucide-react";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
         <div className="text-center space-y-2">
           <div className="w-16 h-16 mx-auto rounded-2xl overflow-hidden border border-accent/40 shadow-lg shadow-accent/15 flex items-center justify-center bg-surface">
             <img 
-              src="/favicon.png" 
+              src="/icon.png" 
               alt="Logo Cagar Budaya GPIB" 
               className="w-full h-full object-cover" 
             />

@@ -39,9 +39,9 @@ export async function fetchAllBangunan(
       );
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data.items) && data.items.length > 0) {
+        if (Array.isArray(data.items)) {
           const merged = mergeWithFallbackPhotos(data.items);
-          if (!includeArchived) {
+          if (!includeArchived && merged.length > 0) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
           }
           return merged;

@@ -46,7 +46,7 @@ ALTER TABLE public.bangunan_fotos ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Publik can view cagar budaya" ON public.bangunan_cagar_budaya;
 CREATE POLICY "Publik can view cagar budaya"
   ON public.bangunan_cagar_budaya FOR SELECT
-  USING (true);
+  USING (archived = false);
 
 DROP POLICY IF EXISTS "Publik can view fotos" ON public.bangunan_fotos;
 CREATE POLICY "Publik can view fotos"

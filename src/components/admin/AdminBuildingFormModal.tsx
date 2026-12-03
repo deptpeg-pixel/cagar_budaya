@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { MapPin, Upload, X } from "lucide-react";
 import {
   CagarBudayaItem,
@@ -8,6 +9,7 @@ import {
 } from "@/lib/types";
 import { extractFoundedYear, STATUS_LIST } from "@/lib/heritage-helpers";
 import { padNumber } from "@/lib/utils";
+import CustomSelect from "@/components/ui/CustomSelect";
 
 export type AdminFormTab = "info" | "narasi" | "location" | "photos";
 
@@ -17,6 +19,7 @@ interface AdminBuildingFormModalProps {
   onTabChange: (tab: AdminFormTab) => void;
   formData: Partial<CagarBudayaItem>;
   onFormDataChange: (next: Partial<CagarBudayaItem>) => void;
+  isSaving: boolean;
   uploadingFoto: boolean;
   newFotoCaption: string;
   onNewFotoCaptionChange: (val: string) => void;
@@ -38,6 +41,7 @@ export default function AdminBuildingFormModal({
   onTabChange,
   formData,
   onFormDataChange,
+  isSaving,
   uploadingFoto,
   newFotoCaption,
   onNewFotoCaptionChange,
@@ -49,8 +53,21 @@ export default function AdminBuildingFormModal({
   onClose,
   onSubmit,
 }: AdminBuildingFormModalProps) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSaving) onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose, isSaving]);
+
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-3 sm:p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={isNew ? "Form pendaftaran bangunan baru" : `Edit ${formData.nama || ""}`}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-3 sm:p-4"
+    >
       <div className="w-full max-w-3xl bg-surface border border-outline rounded-2xl shadow-2xl flex flex-col h-[86dvh] sm:h-[78dvh] max-h-[680px] overflow-hidden">
         {/* Modal Header */}
         <div className="p-5 border-b border-outline flex items-center justify-between bg-surface">
@@ -149,22 +166,21 @@ export default function AdminBuildingFormModal({
                   <label className="text-[11px] font-mono text-ink-secondary uppercase">
                     Status Penetapan
                   </label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Status Penetapan"
                     value={formData.status || "Nasional"}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       onFormDataChange({
                         ...formData,
-                        status: e.target.value as CagarBudayaStatus,
+                        status: val as CagarBudayaStatus,
                       })
                     }
-                    className="w-full mt-1 bg-surface border border-outline rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent cursor-pointer"
-                  >
-                    {STATUS_LIST.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
+                    className="mt-1"
+                    options={STATUS_LIST.map((st) => ({
+                      value: st,
+                      label: st,
+                    }))}
+                  />
                 </div>
 
                 <div>
@@ -220,31 +236,36 @@ export default function AdminBuildingFormModal({
                   <label className="text-[11px] font-mono text-ink-secondary uppercase">
                     Era / Langgam Arsitektur
                   </label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Era atau Langgam Arsitektur"
                     value={formData.eraArsitektur || ""}
-                    onChange={(e) =>
+                    onChange={(val) =>
                       onFormDataChange({
                         ...formData,
-                        eraArsitektur:
-                          (e.target.value as EraArsitektur) || null,
+                        eraArsitektur: (val as EraArsitektur) || null,
                       })
                     }
-                    className="w-full mt-1 bg-surface border border-outline rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent cursor-pointer"
-                  >
-                    <option value="">Otomatis mengikuti Tahun Pendirian</option>
-                    <option value="17">
-                      Abad XVII · Era Barok &amp; Portugis (&lt; 1700)
-                    </option>
-                    <option value="18">
-                      Abad XVIII · Era Kubah Oktagonal (1700–1799)
-                    </option>
-                    <option value="19">
-                      Abad XIX · Era Klasikisme &amp; Neo-Gotik (1800–1899)
-                    </option>
-                    <option value="20">
-                      Abad XX+ · Era Art Deco &amp; Modern Tropis (1900+)
-                    </option>
-                  </select>
+                    className="mt-1"
+                    options={[
+                      { value: "", label: "Otomatis mengikuti Tahun Pendirian" },
+                      {
+                        value: "17",
+                        label: "Abad XVII · Era Barok & Portugis (< 1700)",
+                      },
+                      {
+                        value: "18",
+                        label: "Abad XVIII · Era Kubah Oktagonal (1700–1799)",
+                      },
+                      {
+                        value: "19",
+                        label: "Abad XIX · Era Klasikisme & Neo-Gotik (1800–1899)",
+                      },
+                      {
+                        value: "20",
+                        label: "Abad XX+ · Era Art Deco & Modern Tropis (1900+)",
+                      },
+                    ]}
+                  />
                   <p className="text-[10px] text-ink-muted mt-1">
                     Pilih manual jika gaya arsitektur berbeda dari tahun berdirinya.
                   </p>
@@ -605,15 +626,17 @@ export default function AdminBuildingFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-outline bg-surface text-xs text-ink-secondary hover:text-ink cursor-pointer transition-colors"
+              disabled={isSaving}
+              className="px-4 py-2 rounded-xl border border-outline bg-surface text-xs text-ink-secondary hover:text-ink cursor-pointer transition-colors disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast text-xs font-semibold hover:brightness-110 shadow-lg cursor-pointer transition-all"
+              disabled={isSaving || uploadingFoto}
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast text-xs font-semibold hover:brightness-110 shadow-lg cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Simpan Perubahan
+              {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
             </button>
           </div>
         </form>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Archive } from "lucide-react";
 import { CagarBudayaItem } from "@/lib/types";
 import { padNumber } from "@/lib/utils";
@@ -18,8 +19,21 @@ export default function AdminDeleteModal({
   onCancel,
   onConfirm,
 }: AdminDeleteModalProps) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onCancel]);
+
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Konfirmasi arsipkan ${item.nama}`}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-4"
+    >
       <div className="w-full max-w-md bg-surface border border-danger/40 rounded-2xl p-6 shadow-2xl space-y-4">
         <div className="flex items-center gap-3 text-danger">
           <div className="p-2 rounded-xl bg-danger-surface/50 border border-danger/40">

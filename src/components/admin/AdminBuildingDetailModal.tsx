@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Archive,
   Calendar,
@@ -46,6 +46,14 @@ export default function AdminBuildingDetailModal({
   const activeMedia = mediaList[mediaIndex] || mediaList[0] || null;
   const activeIsVideo = activeMedia ? isVideoUrl(activeMedia.src) : false;
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   const handlePrevMedia = () => {
     setMediaIndex((prev) => (prev > 0 ? prev - 1 : mediaList.length - 1));
   };
@@ -55,7 +63,12 @@ export default function AdminBuildingDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-3 sm:p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Detail ${item.nama}`}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-3 sm:p-4"
+    >
       <div className="w-full max-w-xl bg-surface border border-outline rounded-2xl shadow-2xl flex flex-col max-h-[88dvh] overflow-hidden">
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-outline flex items-start justify-between gap-3">

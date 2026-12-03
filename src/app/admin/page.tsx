@@ -2,13 +2,14 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 import {
   Plus,
   Search,
   CheckCircle,
   AlertCircle,
+  X,
 } from "lucide-react";
-import BigScreenPresentation from "@/components/admin/BigScreenPresentation";
 import AdminNavShell from "@/components/admin/AdminNavShell";
 import AdminStatsGrid, {
   AdminQuickFilter,
@@ -19,6 +20,12 @@ import AdminBuildingFormModal, {
   AdminFormTab,
 } from "@/components/admin/AdminBuildingFormModal";
 import AdminDeleteModal from "@/components/admin/AdminDeleteModal";
+import CustomSelect from "@/components/ui/CustomSelect";
+
+const BigScreenPresentation = dynamic(
+  () => import("@/components/admin/BigScreenPresentation"),
+  { ssr: false }
+);
 import {
   CagarBudayaItem,
   CagarBudayaStatus,
@@ -40,7 +47,9 @@ export default function AdminDashboardPage() {
   const [selectedStatus, setSelectedStatus] = useState<string>("Semua");
   const [quickFilter, setQuickFilter] = useState<AdminQuickFilter>("all");
   const [showArchived, setShowArchived] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [notification, setNotification] = useState<{
     type: "success" | "error";
     message: string;
@@ -94,6 +103,7 @@ export default function AdminDashboardPage() {
         router.push("/admin/login");
         return;
       }
+      setIsCheckingAuth(false);
       loadData();
     };
     verifySession();
@@ -156,50 +166,68 @@ export default function AdminDashboardPage() {
 
   const handleSaveForm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
     if (!formData.nama) {
       showNotification("error", "Nama bangunan wajib diisi");
       return;
     }
 
-    const itemToSave: CagarBudayaItem = {
-      id: formData.id || "b" + (formData.no || 1),
-      no: Number(formData.no) || 1,
-      nama: formData.nama || "",
-      didirikan: formData.didirikan || "",
-      tahunDidirikan:
-        formData.tahunDidirikan &&
-        formData.tahunDidirikan >= 1500 &&
-        formData.tahunDidirikan <= 2099
-          ? formData.tahunDidirikan
-          : extractFoundedYear(formData.didirikan),
-      eraArsitektur: (formData.eraArsitektur as EraArsitektur) || null,
-      status: (formData.status as CagarBudayaStatus) || "Nasional",
-      sk: formData.sk || "",
-      tglSK: formData.tglSK || "",
-      ket: formData.ket || "",
-      alamat: formData.alamat || "",
-      narasi: formData.narasi || "",
-      lat: formData.lat != null ? Number(formData.lat) : null,
-      lng: formData.lng != null ? Number(formData.lng) : null,
-      fotos: formData.fotos || [],
-      mainIdx: formData.mainIdx || 0,
-      fit: formData.fit || "contain",
-      archived: Boolean(formData.archived),
-      archivedAt: formData.archivedAt || null,
-    };
-
-    const res = await saveBangunanItem(itemToSave);
-    if (res.success) {
+    const nextNo = Number(formData.no) || 1;
+    const duplicateNo = items.find(
+      (b) => b.no === nextNo && b.id !== formData.id
+    );
+    if (duplicateNo) {
       showNotification(
-        "success",
-        isNew
-          ? "Bangunan berhasil ditambahkan!"
-          : "Data bangunan berhasil diperbarui!"
+        "error",
+        `Nomor urut #${nextNo} sudah digunakan oleh ${duplicateNo.nama}`
       );
-      setEditModalOpen(false);
-      loadData();
-    } else {
-      showNotification("error", res.error || "Gagal menyimpan data");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const itemToSave: CagarBudayaItem = {
+        id: formData.id || "b" + nextNo,
+        no: nextNo,
+        nama: formData.nama || "",
+        didirikan: formData.didirikan || "",
+        tahunDidirikan:
+          formData.tahunDidirikan &&
+          formData.tahunDidirikan >= 1500 &&
+          formData.tahunDidirikan <= 2099
+            ? formData.tahunDidirikan
+            : extractFoundedYear(formData.didirikan),
+        eraArsitektur: (formData.eraArsitektur as EraArsitektur) || null,
+        status: (formData.status as CagarBudayaStatus) || "Nasional",
+        sk: formData.sk || "",
+        tglSK: formData.tglSK || "",
+        ket: formData.ket || "",
+        alamat: formData.alamat || "",
+        narasi: formData.narasi || "",
+        lat: formData.lat != null ? Number(formData.lat) : null,
+        lng: formData.lng != null ? Number(formData.lng) : null,
+        fotos: formData.fotos || [],
+        mainIdx: formData.mainIdx || 0,
+        fit: formData.fit || "contain",
+        archived: Boolean(formData.archived),
+        archivedAt: formData.archivedAt || null,
+      };
+
+      const res = await saveBangunanItem(itemToSave);
+      if (res.success) {
+        showNotification(
+          "success",
+          isNew
+            ? "Bangunan berhasil ditambahkan!"
+            : "Data bangunan berhasil diperbarui!"
+        );
+        setEditModalOpen(false);
+        loadData();
+      } else {
+        showNotification("error", res.error || "Gagal menyimpan data");
+      }
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -388,6 +416,19 @@ export default function AdminDashboardPage() {
     });
   }, [activeItems, archivedItems, showArchived, selectedStatus, quickFilter, search]);
 
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-canvas text-ink flex items-center justify-center p-6">
+        <div
+          role="status"
+          className="rounded-2xl border border-outline bg-surface px-6 py-4 text-xs font-mono text-ink-secondary shadow-xl"
+        >
+          Memverifikasi sesi admin...
+        </div>
+      </div>
+    );
+  }
+
   return (
     <AdminNavShell
       totalCount={activeItems.length}
@@ -450,27 +491,34 @@ export default function AdminDashboardPage() {
                   placeholder="Cari nomor, nama jemaat, atau alamat..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full min-h-11 bg-surface border border-outline focus:border-accent rounded-xl pl-9 pr-3 py-2 text-xs text-ink focus:outline-none"
+                  className="w-full min-h-11 bg-surface border border-outline focus:border-accent rounded-xl pl-9 pr-8 py-2 text-xs text-ink focus:outline-none"
                 />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Hapus pencarian"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-ink-muted hover:text-ink cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
-              <select
-                aria-label="Filter status penetapan"
+              <CustomSelect
+                ariaLabel="Filter status penetapan"
                 value={selectedStatus}
-                onChange={(e) => {
-                  const next = e.target.value;
+                onChange={(next) => {
                   setSelectedStatus(next);
                   setQuickFilter(next === "Nasional" ? "nasional" : "all");
                 }}
-                className="min-h-11 bg-surface border border-outline text-xs text-ink rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
-              >
-                <option value="Semua">Semua Status</option>
-                {STATUS_LIST.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
+                className="shrink-0 min-w-[138px]"
+                menuAlign="right"
+                options={[
+                  { value: "Semua", label: "Semua Status" },
+                  ...STATUS_LIST.map((st) => ({ value: st, label: st })),
+                ]}
+              />
             </div>
 
             <div className="flex items-center justify-between sm:justify-end gap-2">
@@ -575,6 +623,7 @@ export default function AdminDashboardPage() {
           onTabChange={setActiveTab}
           formData={formData}
           onFormDataChange={setFormData}
+          isSaving={isSaving}
           uploadingFoto={uploadingFoto}
           newFotoCaption={newFotoCaption}
           onNewFotoCaptionChange={setNewFotoCaption}
