@@ -94,24 +94,24 @@ export default function AdminActivatePage() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col justify-center items-center px-4 py-10 bg-[#0f0e0c] text-[#f2eee6]">
+    <main className="min-h-screen flex flex-col justify-center items-center px-4 py-10 bg-canvas text-ink">
       <div className="w-full max-w-md">
         <Link
           href="/admin/login"
-          className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-[#a89f91] hover:text-[#e6c875]"
+          className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm text-ink-secondary hover:text-accent-strong"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali ke halaman masuk
         </Link>
 
-        <section className="rounded-2xl border border-[#2c2822] bg-[#141311] p-5 sm:p-8 shadow-2xl">
+        <section className="rounded-2xl border border-outline bg-surface p-5 sm:p-8 shadow-2xl">
           <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#c8a24a]/40 bg-[#c8a24a]/10 text-[#e6c875]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-accent/40 bg-accent/10 text-accent-strong">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
               <h1 className="text-xl font-serif font-bold">Aktivasi akun admin</h1>
-              <p className="mt-1 text-xs text-[#a89f91]">
+              <p className="mt-1 text-xs text-ink-secondary">
                 Tetapkan kata sandi baru untuk menyelesaikan undangan.
               </p>
             </div>
@@ -120,15 +120,15 @@ export default function AdminActivatePage() {
           {errorMessage && (
             <div
               role="alert"
-              className="mb-5 flex items-start gap-2 rounded-xl border border-red-800/40 bg-red-900/20 p-3 text-sm text-red-200"
+              className="mb-5 flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/20 p-3 text-sm text-danger"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
               <span>{errorMessage}</span>
             </div>
           )}
 
           {activationState === "checking" ? (
-            <div role="status" className="py-4 text-sm text-[#a89f91]">
+            <div role="status" className="py-4 text-sm text-ink-secondary">
               Memeriksa tautan undangan...
             </div>
           ) : activationState === "ready" ? (
@@ -136,7 +136,7 @@ export default function AdminActivatePage() {
               <div>
                 <label
                   htmlFor="admin-new-password"
-                  className="text-xs font-mono uppercase tracking-wider text-[#d1c7b7]"
+                  className="text-xs font-mono uppercase tracking-wider text-ink-secondary"
                 >
                   Kata sandi baru
                 </label>
@@ -148,14 +148,14 @@ export default function AdminActivatePage() {
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-[#2c2822] bg-[#181714] px-3 text-sm text-[#f2eee6] focus:border-[#c8a24a] focus:outline-none"
+                  className="mt-1.5 min-h-12 w-full rounded-xl border border-outline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-confirm-password"
-                  className="text-xs font-mono uppercase tracking-wider text-[#d1c7b7]"
+                  className="text-xs font-mono uppercase tracking-wider text-ink-secondary"
                 >
                   Ulangi kata sandi
                 </label>
@@ -167,21 +167,21 @@ export default function AdminActivatePage() {
                   required
                   value={confirmation}
                   onChange={(event) => setConfirmation(event.target.value)}
-                  className="mt-1.5 min-h-12 w-full rounded-xl border border-[#2c2822] bg-[#181714] px-3 text-sm text-[#f2eee6] focus:border-[#c8a24a] focus:outline-none"
+                  className="mt-1.5 min-h-12 w-full rounded-xl border border-outline bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#c8a24a] to-[#d4af37] text-sm font-bold text-[#11100e] hover:brightness-110 disabled:opacity-60"
+                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent to-accent text-sm font-bold text-accent-contrast hover:brightness-110 disabled:opacity-60"
               >
                 <KeyRound className="h-4 w-4" />
                 {isSaving ? "Menyimpan..." : "Simpan kata sandi"}
               </button>
             </form>
           ) : (
-            <p className="text-sm text-[#a89f91]">
+            <p className="text-sm text-ink-secondary">
               Buka tautan undangan terbaru dari email, lalu coba lagi.
             </p>
           )}

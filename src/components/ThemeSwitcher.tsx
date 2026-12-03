@@ -1,25 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Sun, Moon, Monitor } from "lucide-react";
+import { useEffect, useSyncExternalStore } from "react";
+import { Moon, Sun } from "lucide-react";
 
 export type ThemeMode = "light" | "dark" | "system";
 
+type ResolvedTheme = "light" | "dark";
+
 const THEME_STORAGE_KEY = "cagar_budaya_theme_mode";
+const THEME_CHANGE_EVENT = "cagar-budaya-theme-change";
+
+function resolveTheme(mode: ThemeMode): ResolvedTheme {
+  if (mode === "system") {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }
+  return mode;
+}
+
+function getThemeMode(): ThemeMode {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  return saved === "light" || saved === "dark" || saved === "system"
+    ? saved
+    : "system";
+}
+
+function getThemeSnapshot(): ResolvedTheme {
+  return resolveTheme(getThemeMode());
+}
+
+function subscribeToTheme(onChange: () => void) {
+  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  mediaQuery.addEventListener("change", onChange);
+  window.addEventListener("storage", onChange);
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
+
+  return () => {
+    mediaQuery.removeEventListener("change", onChange);
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+  };
+}
 
 export function applyThemeToDOM(mode: ThemeMode) {
   if (typeof window === "undefined") return;
 
+  const resolved = resolveTheme(mode);
   const root = document.documentElement;
-  let resolved: "light" | "dark" = "dark";
-
-  if (mode === "system") {
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    resolved = prefersDark ? "dark" : "light";
-  } else {
-    resolved = mode;
-  }
-
   root.setAttribute("data-theme", resolved);
   root.setAttribute("data-theme-mode", mode);
 
@@ -33,91 +61,46 @@ export function applyThemeToDOM(mode: ThemeMode) {
 }
 
 export function ThemeSwitcher() {
-  const [mode, setMode] = useState<ThemeMode>("dark");
-  const [mounted, setMounted] = useState(false);
+  const resolvedTheme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    () => null
+  );
 
   useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
-    const initialMode: ThemeMode =
-      saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
-    setMode(initialMode);
-    applyThemeToDOM(initialMode);
-
-    // Listen to OS theme changes when in 'system' mode
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = () => {
-      const currentSaved =
-        (localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) || "system";
-      if (currentSaved === "system") {
-        applyThemeToDOM("system");
-      }
-    };
-
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
+    applyThemeToDOM(getThemeMode());
   }, []);
 
-  const handleSelectMode = (nextMode: ThemeMode) => {
-    setMode(nextMode);
-    localStorage.setItem(THEME_STORAGE_KEY, nextMode);
-    applyThemeToDOM(nextMode);
+  const handleToggle = () => {
+    if (!resolvedTheme) return;
+    const nextTheme = resolvedTheme === "light" ? "dark" : "light";
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    applyThemeToDOM(nextTheme);
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
-  if (!mounted) {
-    return (
-      <div className="h-8 w-24 rounded-xl border border-[#2c271f] bg-[#161410] animate-pulse" />
-    );
+  if (!resolvedTheme) {
+    return <div aria-hidden="true" className="h-10 w-10 shrink-0" />;
   }
 
+  const nextThemeLabel =
+    resolvedTheme === "light" ? "Ganti ke tema gelap" : "Ganti ke tema terang";
+
   return (
-    <div
-      className="theme-switcher inline-flex items-center rounded-xl p-0.5 border border-[var(--card-border)] bg-[var(--card-subtle)]"
-      role="group"
-      aria-label="Pilih Tema Tampilan"
+    <button
+      type="button"
+      onClick={handleToggle}
+      aria-label={nextThemeLabel}
+      aria-pressed={resolvedTheme === "light"}
+      title={nextThemeLabel}
+      className="ui-icon-button-quiet min-h-10 min-w-10"
     >
-      <button
-        type="button"
-        onClick={() => handleSelectMode("light")}
-        className={`px-2 py-1 rounded-lg text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
-          mode === "light"
-            ? "bg-[#d4af37] text-[#0b0a08] font-bold shadow-sm"
-            : "text-[var(--text-secondary)] hover:text-[var(--foreground)]"
-        }`}
-        title="Tema Terang (Kertas Arsip Klasik)"
-      >
-        <Sun className="w-3.5 h-3.5" />
-        <span className="hidden lg:inline">Terang</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={() => handleSelectMode("dark")}
-        className={`px-2 py-1 rounded-lg text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
-          mode === "dark"
-            ? "bg-[#d4af37] text-[#0b0a08] font-bold shadow-sm"
-            : "text-[var(--text-secondary)] hover:text-[var(--foreground)]"
-        }`}
-        title="Tema Gelap (Obsidian & Emas)"
-      >
-        <Moon className="w-3.5 h-3.5" />
-        <span className="hidden lg:inline">Gelap</span>
-      </button>
-
-      <button
-        type="button"
-        onClick={() => handleSelectMode("system")}
-        className={`px-2 py-1 rounded-lg text-[11px] font-mono flex items-center gap-1 transition-all cursor-pointer ${
-          mode === "system"
-            ? "bg-[#d4af37] text-[#0b0a08] font-bold shadow-sm"
-            : "text-[var(--text-secondary)] hover:text-[var(--foreground)]"
-        }`}
-        title="Ikuti Pengaturan Tema Sistem Operasi"
-      >
-        <Monitor className="w-3.5 h-3.5" />
-        <span className="hidden lg:inline">Sistem</span>
-      </button>
-    </div>
+      {resolvedTheme === "light" ? (
+        <Moon className="h-4 w-4" aria-hidden="true" />
+      ) : (
+        <Sun className="h-4 w-4" aria-hidden="true" />
+      )}
+    </button>
   );
 }
 

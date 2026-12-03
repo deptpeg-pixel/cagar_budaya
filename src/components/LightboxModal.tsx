@@ -51,28 +51,28 @@ export default function LightboxModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/95 backdrop-blur-md">
       {/* Top Bar */}
-      <div className="absolute top-4 inset-x-4 flex items-center justify-between text-[#f2eee6] z-10">
+      <div className="absolute top-4 inset-x-4 flex items-center justify-between text-ink z-10">
         <div>
-          <div className="text-xs font-mono uppercase tracking-widest text-[#c8a24a]">
+          <div className="text-xs font-mono uppercase tracking-widest text-accent">
             {buildingTitle}
           </div>
-          <div className="text-sm font-medium text-[#d1c7b7]">
+          <div className="text-sm font-medium text-ink-secondary">
             Foto {currentIndex + 1} dari {fotos.length}
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsContain(!isContain)}
-            className="p-2 rounded-lg bg-[#25221d]/80 hover:bg-[#353028] text-[#e6c875] border border-[#3c362d] transition-colors"
+            className="p-2 rounded-lg bg-surface-raised/80 hover:bg-surface-hover text-accent-strong border border-outline-strong transition-colors"
             title={isContain ? "Tampilan Penuh (Cover)" : "Tampilan Pas (Contain)"}
           >
             {isContain ? <Maximize className="w-4 h-4" /> : <Minimize className="w-4 h-4" />}
           </button>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-[#25221d]/80 hover:bg-[#353028] text-white border border-[#3c362d] transition-colors"
+            className="p-2 rounded-lg bg-surface-raised/80 hover:bg-surface-hover text-ink border border-outline-strong transition-colors"
             title="Tutup (Esc)"
           >
             <X className="w-5 h-5" />
@@ -95,14 +95,14 @@ export default function LightboxModal({
           <>
             <button
               onClick={handlePrev}
-              className="absolute left-3 p-3 rounded-full bg-[#181714]/80 hover:bg-[#c8a24a] hover:text-[#11100e] text-[#f2eee6] border border-[#2c2822] transition-colors"
+              className="absolute left-3 p-3 rounded-full bg-surface/80 hover:bg-accent hover:text-accent-contrast text-ink border border-outline transition-colors"
               title="Foto Sebelumnya"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
             <button
               onClick={handleNext}
-              className="absolute right-3 p-3 rounded-full bg-[#181714]/80 hover:bg-[#c8a24a] hover:text-[#11100e] text-[#f2eee6] border border-[#2c2822] transition-colors"
+              className="absolute right-3 p-3 rounded-full bg-surface/80 hover:bg-accent hover:text-accent-contrast text-ink border border-outline transition-colors"
               title="Foto Berikutnya"
             >
               <ChevronRight className="w-6 h-6" />
@@ -114,7 +114,7 @@ export default function LightboxModal({
       {/* Bottom Caption */}
       <div className="absolute bottom-6 inset-x-8 text-center max-w-3xl mx-auto">
         {currentFoto.cap && (
-          <p className="text-sm font-serif italic text-[#e6c875] bg-[#1a1814]/80 border border-[#2c2822] py-2 px-5 rounded-full inline-block backdrop-blur-sm shadow-lg">
+          <p className="text-sm font-serif italic text-accent-strong bg-surface/80 border border-outline py-2 px-5 rounded-full inline-block backdrop-blur-sm shadow-lg">
             “{currentFoto.cap}”
           </p>
         )}

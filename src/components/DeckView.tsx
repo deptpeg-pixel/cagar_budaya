@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { CagarBudayaItem, CagarBudayaStatus, FotoBangunan } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
+import { typography } from "@/lib/design-tokens/typography";
 import MapInteractive from "./MapInteractive";
 import LightboxModal from "./LightboxModal";
 import ArchImage from "./ArchImage";
@@ -146,9 +147,9 @@ export default function DeckView({
   return (
     <div className="relative min-h-[calc(100vh-60px)] flex flex-col justify-between overflow-hidden">
       {/* Top Slide Progress Line */}
-      <div className="w-full h-1 bg-[#1a1814] fixed top-[56px] left-0 z-30">
+      <div className="w-full h-1 bg-surface fixed top-[56px] left-0 z-30">
         <div
-          className="h-full bg-gradient-to-r from-[#c8a24a] via-[#e6c875] to-[#c8a24a] transition-all duration-300"
+          className="h-full bg-gradient-to-r from-accent via-accent-strong to-accent transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -159,23 +160,23 @@ export default function DeckView({
         {currentSlideIndex === 0 && (
           <div className="w-full py-8 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center animate-fade-in">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#c8a24a]/40 bg-[#c8a24a]/10 text-[#e6c875] text-xs font-mono uppercase tracking-widest">
-                <span className="w-2 h-2 rounded-full bg-[#c8a24a] animate-ping" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-accent/40 bg-accent/10 text-accent-strong text-xs font-mono uppercase tracking-widest">
+                <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
                 Daftar Status Bangunan Cagar Budaya
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#f2eee6] tracking-tight leading-none">
+              <h1 className={typography.styles.heroTitle}>
                 Cagar Budaya <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#c8a24a] via-[#e6c875] to-[#f4d58d] italic">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-accent-strong to-accent-strong italic">
                   GPIB
                 </span>
               </h1>
 
-              <div className="w-16 h-0.5 bg-[#c8a24a]" />
+              <div className="w-16 h-0.5 bg-accent" />
 
-              <p className="text-sm sm:text-base text-[#b8ad9e] leading-relaxed max-w-xl font-light">
+              <p className="text-sm sm:text-base text-ink-secondary leading-relaxed max-w-xl font-light">
                 Gereja Protestan di Indonesia bagian Barat — inventarisasi resmi{" "}
-                <strong className="text-[#f2eee6] font-semibold">
+                <strong className="text-ink font-semibold">
                   {items.length} bangunan cagar budaya
                 </strong>{" "}
                 bersejarah beserta status penetapan, surat keputusan, narasi sejarah,
@@ -184,13 +185,13 @@ export default function DeckView({
 
               {/* Meta Stats Badges */}
               <div className="flex flex-wrap gap-2 text-xs font-mono">
-                <span className="px-3 py-1.5 rounded-lg border border-[#2c2822] bg-[#181714] text-[#e6c875]">
+                <span className="px-3 py-1.5 rounded-lg border border-outline bg-surface text-accent-strong">
                   ✦ {padNumber(items.length)} BANGUNAN TERDATA
                 </span>
-                <span className="px-3 py-1.5 rounded-lg border border-[#2c2822] bg-[#181714] text-[#a89f91]">
+                <span className="px-3 py-1.5 rounded-lg border border-outline bg-surface text-ink-secondary">
                   NASIONAL · PROVINSI · KOTA · KABUPATEN
                 </span>
-                <span className="px-3 py-1.5 rounded-lg border border-[#2c2822] bg-[#181714] text-[#5a94d6]">
+                <span className="px-3 py-1.5 rounded-lg border border-outline bg-surface text-status-provincial">
                   ● {items.filter((b) => b.lat && b.lng).length} TITIK PETA
                 </span>
               </div>
@@ -199,21 +200,21 @@ export default function DeckView({
               <div className="pt-4 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => onSlideChange(1)}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#c8a24a] to-[#d4af37] text-[#11100e] font-semibold text-sm hover:brightness-110 shadow-lg shadow-[#c8a24a]/20 flex items-center gap-2 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast font-semibold text-sm hover:brightness-110 shadow-lg shadow-accent/20 flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>Mulai Jelajah Slide ➔</span>
                 </button>
                 <button
                   onClick={() => onSlideChange(2)}
-                  className="px-5 py-2.5 rounded-xl border border-[#2c2822] bg-[#181714] hover:border-[#c8a24a] text-[#f2eee6] text-sm flex items-center gap-2 transition-all cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl border border-outline bg-surface hover:border-accent text-ink text-sm flex items-center gap-2 transition-all cursor-pointer"
                 >
-                  <MapPin className="w-4 h-4 text-[#5a94d6]" />
+                  <MapPin className="w-4 h-4 text-status-provincial" />
                   <span>Buka Peta Sebaran</span>
                 </button>
               </div>
 
-              <div className="text-[11px] font-mono text-[#786f61] pt-2">
+              <div className="text-[11px] font-mono text-ink-muted pt-2">
                 PETUNJUK: TEKAN TOMBOL PANAH [←] [→] ATAU SPASI PADA PAPAN KETIK UNTUK NAVIGASI
               </div>
             </div>
@@ -221,14 +222,14 @@ export default function DeckView({
             {/* Right Architectural Graphic */}
             <div className="lg:col-span-5 flex items-center justify-center">
               <div className="relative w-64 h-80 sm:w-80 sm:h-96 arch-frame p-6 flex flex-col items-center justify-center text-center">
-                <svg className="w-full h-full text-[#c8a24a] opacity-80" viewBox="0 0 400 520" fill="none">
+                <svg className="w-full h-full text-accent opacity-80" viewBox="0 0 400 520" fill="none">
                   <path d="M60 500V240C60 120 140 40 200 40s140 80 140 200v260" stroke="currentColor" strokeWidth="2" />
                   <path d="M100 500V250c0-100 55-166 100-166s100 66 100 166v250" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
                   <path d="M150 500V320c0-60 22-96 50-96s50 36 50 96v180" stroke="currentColor" strokeWidth="1" opacity="0.4" />
                   <circle cx="200" cy="150" r="22" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
                   <path d="M200 8v30M186 21h28M20 500h360" stroke="currentColor" strokeWidth="1.5" />
                 </svg>
-                <div className="absolute bottom-4 text-[10px] font-mono text-[#c8a24a] uppercase tracking-widest">
+                <div className="absolute bottom-4 text-[10px] font-mono text-accent uppercase tracking-widest">
                   DEO GLORIA · GPIB
                 </div>
               </div>
@@ -239,88 +240,88 @@ export default function DeckView({
         {/* ==================== SLIDE 1: DAFTAR ISI / LEDGER ==================== */}
         {currentSlideIndex === 1 && (
           <div className="w-full py-4 space-y-4 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#2c2822] pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-outline pb-4">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#c8a24a]">
+                <span className="text-xs font-mono uppercase tracking-widest text-accent">
                   Daftar Isi Lengkap
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#f2eee6]">
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink">
                   Daftar Status Bangunan Cagar Budaya
                 </h2>
               </div>
-              <div className="text-xs text-[#a89f91] font-mono">
+              <div className="text-xs text-ink-secondary font-mono">
                 {items.length} Bangunan Terdata · Klik baris untuk membuka slide
               </div>
             </div>
 
             {/* Table Container */}
-            <div className="w-full overflow-x-auto border border-[#2c2822] rounded-xl bg-[#141311] shadow-xl max-h-[60vh]">
+            <div className="w-full overflow-x-auto border border-outline rounded-xl bg-surface shadow-xl max-h-[60vh]">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#1c1a16] text-[#e6c875] sticky top-0 z-10 border-b border-[#2c2822] font-mono text-[11px]">
+                <thead className="bg-surface-raised text-accent-strong sticky top-0 z-10 border-b border-outline font-mono text-[11px]">
                   <tr>
                     <th 
                       onClick={() => handleSort("no")}
-                      className="py-3 px-3 cursor-pointer hover:bg-[#25221d] w-12 text-center"
+                      className="py-3 px-3 cursor-pointer hover:bg-surface-raised w-12 text-center"
                     >
                       <div className="flex items-center justify-center gap-1">
                         <span>No</span>
-                        <ArrowUpDown className="w-3 h-3 text-[#786f61]" />
+                        <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                       </div>
                     </th>
                     <th 
                       onClick={() => handleSort("nama")}
-                      className="py-3 px-3 cursor-pointer hover:bg-[#25221d]"
+                      className="py-3 px-3 cursor-pointer hover:bg-surface-raised"
                     >
                       <div className="flex items-center gap-1">
                         <span>Nama Jemaat</span>
-                        <ArrowUpDown className="w-3 h-3 text-[#786f61]" />
+                        <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                       </div>
                     </th>
                     <th 
                       onClick={() => handleSort("didirikan")}
-                      className="py-3 px-3 cursor-pointer hover:bg-[#25221d]"
+                      className="py-3 px-3 cursor-pointer hover:bg-surface-raised"
                     >
                       <div className="flex items-center gap-1">
                         <span>Dibangun</span>
-                        <ArrowUpDown className="w-3 h-3 text-[#786f61]" />
+                        <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                       </div>
                     </th>
                     <th 
                       onClick={() => handleSort("status")}
-                      className="py-3 px-3 cursor-pointer hover:bg-[#25221d]"
+                      className="py-3 px-3 cursor-pointer hover:bg-surface-raised"
                     >
                       <div className="flex items-center gap-1">
                         <span>Status</span>
-                        <ArrowUpDown className="w-3 h-3 text-[#786f61]" />
+                        <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                       </div>
                     </th>
                     <th className="py-3 px-3">Surat Keputusan (SK)</th>
                     <th 
                       onClick={() => handleSort("tglSK")}
-                      className="py-3 px-3 cursor-pointer hover:bg-[#25221d]"
+                      className="py-3 px-3 cursor-pointer hover:bg-surface-raised"
                     >
                       <div className="flex items-center gap-1">
                         <span>Tanggal SK</span>
-                        <ArrowUpDown className="w-3 h-3 text-[#786f61]" />
+                        <ArrowUpDown className="w-3 h-3 text-ink-muted" />
                       </div>
                     </th>
                     <th className="py-3 px-3">Alamat</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#24211a]">
+                <tbody className="divide-y divide-outline">
                   {sortedItems.map((b) => (
                     <tr
                       key={b.id}
                       onClick={() => jumpToBuilding(b.no)}
-                      className="hover:bg-[#201d17] cursor-pointer transition-colors group text-[#d1c7b7]"
+                      className="hover:bg-surface-raised cursor-pointer transition-colors group text-ink-secondary"
                     >
-                      <td className="py-2.5 px-3 font-mono text-center text-[#c8a24a] group-hover:font-bold">
+                      <td className="py-2.5 px-3 font-mono text-center text-accent group-hover:font-bold">
                         {padNumber(b.no)}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-[#f2eee6] group-hover:text-[#e6c875]">
+                      <td className="py-2.5 px-3 font-medium text-ink group-hover:text-accent-strong">
                         {b.nama}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-[11px] text-[#a89f91]">
+                      <td className="py-2.5 px-3 font-mono text-[11px] text-ink-secondary">
                         {b.didirikan || "—"}
                       </td>
                       <td className="py-2.5 px-3">
@@ -332,13 +333,13 @@ export default function DeckView({
                           {b.status}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-[11px] text-[#a89f91] max-w-xs truncate">
+                      <td className="py-2.5 px-3 text-[11px] text-ink-secondary max-w-xs truncate">
                         {b.sk || "—"}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-[11px] text-[#a89f91]">
+                      <td className="py-2.5 px-3 font-mono text-[11px] text-ink-secondary">
                         {b.tglSK || "—"}
                       </td>
-                      <td className="py-2.5 px-3 text-[11px] text-[#a89f91] max-w-xs truncate">
+                      <td className="py-2.5 px-3 text-[11px] text-ink-secondary max-w-xs truncate">
                         {b.alamat || "—"}
                       </td>
                     </tr>
@@ -352,12 +353,12 @@ export default function DeckView({
         {/* ==================== SLIDE 2: PETA SEBARAN ==================== */}
         {currentSlideIndex === 2 && (
           <div className="w-full py-4 space-y-4 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#2c2822] pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-outline pb-3">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#5a94d6]">
+                <span className="text-xs font-mono uppercase tracking-widest text-status-provincial">
                   Peta Interaktif
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#f2eee6]">
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink">
                   Peta Sebaran Cagar Budaya GPIB
                 </h2>
               </div>
@@ -367,13 +368,13 @@ export default function DeckView({
                 {STATUS_LIST.map((st) => (
                   <span
                     key={st}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-[#181714] border border-[#2c2822]"
+                    className="flex items-center gap-1.5 px-2 py-1 rounded bg-surface border border-outline"
                   >
                     <span
                       className="w-2.5 h-2.5 rounded-full"
                       style={{ backgroundColor: getStatusColor(st) }}
                     />
-                    <span className="text-[#d1c7b7]">{st.toUpperCase()}</span>
+                    <span className="text-ink-secondary">{st.toUpperCase()}</span>
                   </span>
                 ))}
               </div>
@@ -390,7 +391,7 @@ export default function DeckView({
               height="500px"
             />
 
-            <div className="flex items-center justify-between text-[11px] font-mono text-[#8c8273]">
+            <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted">
               <span>SUMBER PETA: OPENSTREETMAP · KLIK MARKER UNTUK MELIHAT RINGKASAN & FOTO</span>
               <span>TOTAL TITIK TERPETAKAN: {items.filter((b) => b.lat && b.lng).length} DARI {items.length}</span>
             </div>
@@ -426,18 +427,18 @@ export default function DeckView({
                         status={b.status}
                         didirikan={b.didirikan}
                       />
-                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
+                      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-overlay/80 to-transparent pointer-events-none" />
                     </div>
 
                     {/* Classic Bottom-Centered Plaque Badge (Never clipped by arch!) */}
-                    <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap px-4 py-1 rounded-full bg-[#d4af37] text-[#0b0a08] text-[10px] font-mono tracking-widest font-bold uppercase shadow-lg">
+                    <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap px-4 py-1 rounded-full bg-accent text-accent-contrast text-[10px] font-mono tracking-widest font-bold uppercase shadow-lg">
                       NO. {padNumber(b.no)} · {b.status}
                     </div>
                   </div>
 
                   {/* Caption Outside Arch Frame (Never covers photo or gets clipped!) */}
                   {currentPhoto?.cap && (
-                    <div className="bg-[#141310] border border-[#2c2822] rounded-xl p-3 text-center text-xs font-serif italic text-[#f3e5ab]">
+                    <div className="bg-surface border border-outline rounded-xl p-3 text-center text-xs font-serif italic text-accent-strong">
                       “{currentPhoto.cap}”
                     </div>
                   )}
@@ -449,7 +450,7 @@ export default function DeckView({
                         <button
                           key={fIdx}
                           onClick={() => openBuildingLightbox(b, fIdx)}
-                          className="w-14 h-14 rounded-lg border border-[#2c2822] hover:border-[#c8a24a] overflow-hidden flex-shrink-0 cursor-pointer"
+                          className="w-14 h-14 rounded-lg border border-outline hover:border-accent overflow-hidden flex-shrink-0 cursor-pointer"
                         >
                           <img
                             src={foto.src}
@@ -466,7 +467,7 @@ export default function DeckView({
                 <div className="lg:col-span-7 space-y-5">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-mono text-[#c8a24a] uppercase tracking-wider">
+                      <span className="text-xs font-mono text-accent uppercase tracking-wider">
                         Inventaris Cagar Budaya #{padNumber(b.no)}
                       </span>
                       <span
@@ -478,23 +479,23 @@ export default function DeckView({
                       </span>
                     </div>
 
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#f2eee6] tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-ink tracking-tight">
                       {b.nama}
                     </h2>
                   </div>
 
                   {/* Historical Narrative */}
-                  <div className="p-4 rounded-xl border border-[#2c2822] bg-[#141311] space-y-2">
-                    <div className="text-[11px] font-mono uppercase tracking-widest text-[#c8a24a] flex items-center gap-1.5">
+                  <div className="p-4 rounded-xl border border-outline bg-surface space-y-2">
+                    <div className="text-[11px] font-mono uppercase tracking-widest text-accent flex items-center gap-1.5">
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Narasi Sejarah & Arsitektur</span>
                     </div>
                     {b.narasi ? (
-                      <p className="text-sm text-[#d1c7b7] leading-relaxed font-light">
+                      <p className="text-sm text-ink-secondary leading-relaxed font-light">
                         {b.narasi}
                       </p>
                     ) : (
-                      <p className="text-xs italic text-[#786f61]">
+                      <p className="text-xs italic text-ink-muted">
                         Narasi sejarah belum ditambahkan. Admin dapat melengkapinya melalui panel admin.
                       </p>
                     )}
@@ -502,43 +503,43 @@ export default function DeckView({
 
                   {/* Metadata Grid */}
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 rounded-xl border border-[#24211a] bg-[#161512]">
-                      <div className="text-[10px] font-mono text-[#8c8273] uppercase mb-1 flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-[#c8a24a]" />
+                    <div className="p-3 rounded-xl border border-outline bg-surface">
+                      <div className="text-[10px] font-mono text-ink-muted uppercase mb-1 flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-accent" />
                         <span>Dibangun / Didirikan</span>
                       </div>
-                      <div className="font-semibold text-[#f2eee6]">
+                      <div className="font-semibold text-ink">
                         {b.didirikan || "—"}
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl border border-[#24211a] bg-[#161512]">
-                      <div className="text-[10px] font-mono text-[#8c8273] uppercase mb-1 flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-[#5a94d6]" />
+                    <div className="p-3 rounded-xl border border-outline bg-surface">
+                      <div className="text-[10px] font-mono text-ink-muted uppercase mb-1 flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-status-provincial" />
                         <span>Tanggal Penetapan SK</span>
                       </div>
-                      <div className="font-semibold text-[#f2eee6]">
+                      <div className="font-semibold text-ink">
                         {b.tglSK || "—"}
                       </div>
                     </div>
 
-                    <div className="col-span-2 p-3 rounded-xl border border-[#24211a] bg-[#161512]">
-                      <div className="text-[10px] font-mono text-[#8c8273] uppercase mb-1 flex items-center gap-1">
-                        <FileText className="w-3 h-3 text-[#52b788]" />
+                    <div className="col-span-2 p-3 rounded-xl border border-outline bg-surface">
+                      <div className="text-[10px] font-mono text-ink-muted uppercase mb-1 flex items-center gap-1">
+                        <FileText className="w-3 h-3 text-status-city" />
                         <span>Surat Keputusan (SK)</span>
                       </div>
-                      <div className="font-semibold text-[#f2eee6] text-xs">
+                      <div className="font-semibold text-ink text-xs">
                         {b.sk || "—"}
                       </div>
                     </div>
 
                     {b.ket && (
-                      <div className="col-span-2 p-3 rounded-xl border border-[#24211a] bg-[#161512]">
-                        <div className="text-[10px] font-mono text-[#8c8273] uppercase mb-1 flex items-center gap-1">
-                          <Info className="w-3 h-3 text-[#d97736]" />
+                      <div className="col-span-2 p-3 rounded-xl border border-outline bg-surface">
+                        <div className="text-[10px] font-mono text-ink-muted uppercase mb-1 flex items-center gap-1">
+                          <Info className="w-3 h-3 text-status-district" />
                           <span>Keterangan Tambahan</span>
                         </div>
-                        <div className="text-[#d1c7b7] text-xs">
+                        <div className="text-ink-secondary text-xs">
                           {b.ket}
                         </div>
                       </div>
@@ -546,25 +547,25 @@ export default function DeckView({
                   </div>
 
                   {/* Address & Coordinates */}
-                  <div className="p-4 rounded-xl border border-[#2c2822] bg-[#141311] space-y-3">
+                  <div className="p-4 rounded-xl border border-outline bg-surface space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-[#a89f91] flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#5a94d6]" />
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-ink-secondary flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-status-provincial" />
                         <span>Lokasi & Koordinat</span>
                       </div>
                       {b.lat && b.lng && (
-                        <span className="text-[10px] font-mono text-[#52b788]">
+                        <span className="text-[10px] font-mono text-status-city">
                           ● Titik Terdaftar
                         </span>
                       )}
                     </div>
 
-                    <div className="text-xs text-[#f2eee6]">
+                    <div className="text-xs text-ink">
                       {b.alamat || "Alamat belum tercatat lengkap"}
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#22201c]">
-                      <div className="font-mono text-[11px] text-[#786f61]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-outline">
+                      <div className="font-mono text-[11px] text-ink-muted">
                         {b.lat && b.lng ? `${b.lat}, ${b.lng}` : "Koordinat belum disetel"}
                       </div>
                       {b.lat && b.lng && (
@@ -573,7 +574,7 @@ export default function DeckView({
                             setFocusedBuildingId(b.id);
                             onSlideChange(2); // Jump to map slide
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-[#5a94d6]/15 hover:bg-[#5a94d6]/25 text-[#8eb8eb] border border-[#5a94d6]/40 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-status-provincial/15 hover:bg-status-provincial/25 text-status-provincial-strong border border-status-provincial/40 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <MapPin className="w-3 h-3" />
                           <span>Lihat di Peta Sebaran</span>
@@ -606,14 +607,14 @@ export default function DeckView({
 
           return (
             <div className="w-full py-4 space-y-6 animate-fade-in">
-              <div className="border-b border-[#2c2822] pb-4">
-                <span className="text-xs font-mono uppercase tracking-widest text-[#52b788]">
+              <div className="border-b border-outline pb-4">
+                <span className="text-xs font-mono uppercase tracking-widest text-status-city">
                   Rekapitulasi Data
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#f2eee6]">
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-ink">
                   Status Penetapan Cagar Budaya
                 </h2>
-                <p className="text-xs text-[#a89f91] mt-1">
+                <p className="text-xs text-ink-secondary mt-1">
                   Klik pada bar status untuk memfilter daftar bangunan di bawahnya.
                 </p>
               </div>
@@ -634,23 +635,23 @@ export default function DeckView({
                         }
                         className={`p-3 rounded-xl border cursor-pointer transition-all ${
                           isSelected
-                            ? "bg-[#201d17] border-[#c8a24a]"
-                            : "bg-[#141311] border-[#2c2822] hover:border-[#3d372c]"
+                            ? "bg-surface-raised border-accent"
+                            : "bg-surface border-outline hover:border-outline-strong"
                         }`}
                       >
                         <div className="flex items-center justify-between text-xs font-mono mb-2">
-                          <span className="text-[#f2eee6] font-semibold flex items-center gap-2">
+                          <span className="text-ink font-semibold flex items-center gap-2">
                             <span
                               className="w-2.5 h-2.5 rounded-full"
                               style={{ backgroundColor: getStatusColor(st) }}
                             />
                             {st}
                           </span>
-                          <span className="text-[#c8a24a]">
+                          <span className="text-accent">
                             {count} Bangunan ({percent}%)
                           </span>
                         </div>
-                        <div className="w-full h-2.5 rounded-full bg-[#201d18] overflow-hidden">
+                        <div className="w-full h-2.5 rounded-full bg-surface-raised overflow-hidden">
                           <div
                             className="h-full rounded-full transition-all duration-700"
                             style={{
@@ -665,15 +666,15 @@ export default function DeckView({
                 </div>
 
                 {/* Total Counter Box */}
-                <div className="md:col-span-5 flex flex-col justify-between p-6 rounded-2xl border border-[#c8a24a]/30 bg-gradient-to-br from-[#181714] to-[#12110e]">
+                <div className="md:col-span-5 flex flex-col justify-between p-6 rounded-2xl border border-accent/30 bg-gradient-to-br from-surface to-surface">
                   <div>
-                    <span className="text-xs font-mono uppercase tracking-widest text-[#c8a24a]">
+                    <span className="text-xs font-mono uppercase tracking-widest text-accent">
                       Total Inventarisasi
                     </span>
-                    <div className="text-5xl sm:text-6xl font-serif font-bold text-[#e6c875] my-2">
+                    <div className="text-5xl sm:text-6xl font-serif font-bold text-accent-strong my-2">
                       {padNumber(items.length)}
                     </div>
-                    <div className="text-xs text-[#a89f91] leading-relaxed">
+                    <div className="text-xs text-ink-secondary leading-relaxed">
                       Gedung & situs bersejarah GPIB yang terdaftar dan terdokumentasi
                       sebagai cagar budaya oleh instansi berwenang.
                     </div>
@@ -682,7 +683,7 @@ export default function DeckView({
                   {statFilter && (
                     <button
                       onClick={() => setStatFilter(null)}
-                      className="mt-4 px-3 py-1.5 rounded-lg border border-[#3c362d] bg-[#201d17] text-xs text-[#e6c875] hover:bg-[#2c271f] transition-colors"
+                      className="mt-4 px-3 py-1.5 rounded-lg border border-outline-strong bg-surface-raised text-xs text-accent-strong hover:bg-surface-raised transition-colors"
                     >
                       ✕ Reset Filter: Tampilkan Semua ({items.length})
                     </button>
@@ -691,8 +692,8 @@ export default function DeckView({
               </div>
 
               {/* Filtered Building Mini List */}
-              <div className="p-4 rounded-xl border border-[#2c2822] bg-[#141311]">
-                <div className="text-xs font-mono text-[#a89f91] mb-3 flex items-center justify-between">
+              <div className="p-4 rounded-xl border border-outline bg-surface">
+                <div className="text-xs font-mono text-ink-secondary mb-3 flex items-center justify-between">
                   <span>
                     Daftar {statFilter ? `Status ${statFilter}` : "Seluruh Bangunan"} ({filteredList.length})
                   </span>
@@ -704,15 +705,15 @@ export default function DeckView({
                     <div
                       key={b.id}
                       onClick={() => jumpToBuilding(b.no)}
-                      className="p-2 rounded-lg bg-[#181714] border border-[#24211a] hover:border-[#c8a24a] cursor-pointer text-xs flex items-center justify-between gap-2 group transition-colors"
+                      className="p-2 rounded-lg bg-surface border border-outline hover:border-accent cursor-pointer text-xs flex items-center justify-between gap-2 group transition-colors"
                     >
-                      <span className="truncate text-[#d1c7b7] group-hover:text-[#e6c875]">
-                        <strong className="text-[#c8a24a] font-mono mr-1">
+                      <span className="truncate text-ink-secondary group-hover:text-accent-strong">
+                        <strong className="text-accent font-mono mr-1">
                           #{padNumber(b.no)}
                         </strong>
                         {b.nama}
                       </span>
-                      <ExternalLink className="w-3 h-3 text-[#6e6556] group-hover:text-[#c8a24a] flex-shrink-0" />
+                      <ExternalLink className="w-3 h-3 text-ink-muted group-hover:text-accent flex-shrink-0" />
                     </div>
                   ))}
                 </div>
@@ -724,7 +725,7 @@ export default function DeckView({
         {/* ==================== SLIDE: PENUTUP ==================== */}
         {currentSlideIndex === totalSlides - 1 && (
           <div className="w-full py-12 text-center max-w-2xl mx-auto space-y-6 animate-fade-in">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#c8a24a]/15 border border-[#c8a24a]/40 flex items-center justify-center text-[#e6c875]">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-accent/15 border border-accent/40 flex items-center justify-center text-accent-strong">
               <svg width="32" height="40" viewBox="0 0 17 22" fill="none">
                 <path d="M1.5 21V10C1.5 4.5 5 1.5 8.5 1.5 12 1.5 15.5 4.5 15.5 10V21" stroke="currentColor" strokeWidth="1.5" />
                 <path d="M8.5 21v-6" stroke="currentColor" strokeWidth="1.5" />
@@ -732,15 +733,15 @@ export default function DeckView({
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-mono uppercase tracking-widest text-[#c8a24a]">
+              <span className="text-xs font-mono uppercase tracking-widest text-accent">
                 Dokumentasi & Preservasi
               </span>
-              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#f2eee6]">
+              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-ink">
                 Melestarikan Warisan Sejarah GPIB
               </h2>
             </div>
 
-            <p className="text-sm text-[#b8ad9e] leading-relaxed">
+            <p className="text-sm text-ink-secondary leading-relaxed">
               Setiap gedung gereja cagar budaya adalah saksi perjalanan iman, sejarah
               arsitektur, dan kontribusi nyata Gereja Protestan di Indonesia bagian
               Barat bagi bangsa dan masyarakat Indonesia.
@@ -749,19 +750,19 @@ export default function DeckView({
             <div className="pt-4 flex flex-wrap justify-center gap-3">
               <button
                 onClick={() => onSlideChange(0)}
-                className="px-5 py-2.5 rounded-xl bg-[#c8a24a] text-[#11100e] font-semibold text-sm hover:brightness-110 shadow-lg cursor-pointer transition-all"
+                className="px-5 py-2.5 rounded-xl bg-accent text-accent-contrast font-semibold text-sm hover:brightness-110 shadow-lg cursor-pointer transition-all"
               >
                 ↺ Kembali ke Awal
               </button>
               <button
                 onClick={() => onSlideChange(1)}
-                className="px-5 py-2.5 rounded-xl border border-[#2c2822] bg-[#181714] hover:border-[#c8a24a] text-[#f2eee6] text-sm cursor-pointer transition-all"
+                className="px-5 py-2.5 rounded-xl border border-outline bg-surface hover:border-accent text-ink text-sm cursor-pointer transition-all"
               >
                 Daftar Isi Lengkap
               </button>
             </div>
 
-            <div className="text-[11px] font-mono text-[#6e6556] pt-8 border-t border-[#22201c]">
+            <div className="text-[11px] font-mono text-ink-muted pt-8 border-t border-outline">
               CAGAR BUDAYA GPIB · DEPARTEMEN DOKUMENTASI & INVENTARISASI
             </div>
           </div>
@@ -769,13 +770,13 @@ export default function DeckView({
       </main>
 
       {/* Slide Navigation Dock */}
-      <footer className="w-full border-t border-[#2c2822] bg-[#11100e]/95 backdrop-blur-md px-4 py-3 sticky bottom-0 z-30">
+      <footer className="w-full border-t border-outline bg-surface/95 backdrop-blur-md px-4 py-3 sticky bottom-0 z-30">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
           {/* Prev Button */}
           <button
             onClick={handlePrev}
             disabled={currentSlideIndex === 0}
-            className="px-3.5 py-1.5 rounded-lg border border-[#2c2822] bg-[#181714] text-[#d1c7b7] hover:border-[#c8a24a] hover:text-[#e6c875] disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 text-xs font-mono transition-colors"
+            className="px-3.5 py-1.5 rounded-lg border border-outline bg-surface text-ink-secondary hover:border-accent hover:text-accent-strong disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 text-xs font-mono transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Sebelumnya</span>
@@ -785,7 +786,7 @@ export default function DeckView({
           <div className="flex items-center gap-3">
             <button
               onClick={onOpenOverview}
-              className="text-xs font-mono text-[#e6c875] bg-[#221f19] border border-[#3c362c] px-3 py-1 rounded-md hover:bg-[#2e2a22] transition-colors"
+              className="text-xs font-mono text-accent-strong bg-surface-raised border border-outline-strong px-3 py-1 rounded-md hover:bg-surface-hover transition-colors"
               title="Klik untuk membuka ringkasan seluruh slide"
             >
               Slide {padNumber(currentSlideIndex + 1)} / {padNumber(totalSlides)}
@@ -796,7 +797,7 @@ export default function DeckView({
           <button
             onClick={handleNext}
             disabled={currentSlideIndex === totalSlides - 1}
-            className="px-3.5 py-1.5 rounded-lg border border-[#2c2822] bg-[#181714] text-[#d1c7b7] hover:border-[#c8a24a] hover:text-[#e6c875] disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 text-xs font-mono transition-colors"
+            className="px-3.5 py-1.5 rounded-lg border border-outline bg-surface text-ink-secondary hover:border-accent hover:text-accent-strong disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1 text-xs font-mono transition-colors"
           >
             <span className="hidden sm:inline">Berikutnya</span>
             <ChevronRight className="w-4 h-4" />

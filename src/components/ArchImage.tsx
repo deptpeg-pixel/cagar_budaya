@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { padNumber } from "@/lib/utils";
 
 interface ArchImageProps {
@@ -10,28 +10,25 @@ interface ArchImageProps {
   status: string;
   didirikan?: string;
   className?: string;
+  priority?: boolean;
 }
 
 export default function ArchImage({
   src,
-  title,
   no,
   status,
   didirikan,
   className = "",
+  priority = false,
 }: ArchImageProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  useEffect(() => {
-    setHasError(false);
-  }, [src]);
-
-  const showMedia = Boolean(src && !hasError);
+  const showMedia = Boolean(src && failedSrc !== src);
   const isVideo = Boolean(src && /\.(mp4|webm|mov|mkv)$/i.test(src));
 
   return (
     <div
-      className={`relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-[#1a1610] via-[#12100c] to-[#0b0a08] ${className}`}
+      className={`relative w-full h-full flex items-center justify-center overflow-hidden bg-gradient-to-b from-surface via-surface to-canvas ${className}`}
     >
       {showMedia ? (
         isVideo ? (
@@ -48,7 +45,9 @@ export default function ArchImage({
           <img
             src={src!}
             alt=""
-            onError={() => setHasError(true)}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            onError={() => setFailedSrc(src || null)}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         )
@@ -57,9 +56,9 @@ export default function ArchImage({
         <div className="flex flex-col items-center justify-center text-center px-6 pt-6 pb-4 select-none">
           {/* Radial golden halo behind cathedral icon */}
           <div className="relative flex items-center justify-center mb-2">
-            <div className="absolute w-24 h-24 rounded-full bg-[#d4af37]/10 blur-xl" />
+            <div className="absolute w-24 h-24 rounded-full bg-accent/10 blur-xl" />
             <svg
-              className="w-16 h-16 sm:w-20 sm:h-20 text-[#d4af37]/70 group-hover:text-[#f3e5ab] transition-colors duration-500"
+              className="w-16 h-16 sm:w-20 sm:h-20 text-accent/70 group-hover:text-accent-strong transition-colors duration-500"
               viewBox="0 0 120 120"
               fill="none"
               stroke="currentColor"
@@ -83,11 +82,11 @@ export default function ArchImage({
             </svg>
           </div>
 
-          <div className="text-[10px] font-mono uppercase tracking-widest text-[#d4af37] font-semibold">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-accent font-semibold">
             ARSIP #{padNumber(no)} · {status.toUpperCase()}
           </div>
           {didirikan && (
-            <div className="text-[10px] font-mono text-[#8c8273] mt-0.5">
+            <div className="text-[10px] font-mono text-ink-muted mt-0.5">
               {didirikan}
             </div>
           )}

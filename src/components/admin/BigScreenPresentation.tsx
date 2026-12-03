@@ -163,29 +163,29 @@ export default function BigScreenPresentation({
   const currentPhoto = hasPhotos ? currentBuilding.fotos[photoIndex] || currentBuilding.fotos[0] : null;
 
   return (
-    <div className="fixed inset-0 z-50 warroom-bg text-[#f5f2eb] flex flex-col overflow-hidden select-none animate-fade-in font-sans">
+    <div className="fixed inset-0 z-50 warroom-bg text-ink flex flex-col overflow-hidden select-none animate-fade-in font-sans">
       {/* ================= TOP EXECUTIVE BAR ================= */}
-      <header className="h-16 px-6 border-b border-[#302a22] bg-[#11100d]/90 backdrop-blur-xl flex items-center justify-between gap-4 z-20 flex-shrink-0">
+      <header className="h-16 px-6 border-b border-outline bg-surface/90 backdrop-blur-xl flex items-center justify-between gap-4 z-20 flex-shrink-0">
         {/* Left Crest & Live Badge */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d4af37]/30 to-[#8a6e1d]/20 border border-[#d4af37]/60 flex items-center justify-center text-[#f3e5ab] shadow-lg shadow-[#d4af37]/20">
-            <ShieldCheck className="w-5 h-5 text-[#d4af37]" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-accent/30 to-surface-hover/20 border border-accent/60 flex items-center justify-center text-accent-strong shadow-lg shadow-accent/20">
+            <ShieldCheck className="w-5 h-5 text-accent" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-serif font-bold text-sm tracking-wide text-[#f5f2eb] shimmer-gold">
+              <span className="font-serif font-bold text-sm tracking-wide text-ink shimmer-gold">
                 CAGAR BUDAYA GPIB
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-[#d4af37]/20 text-[#f3e5ab] border border-[#d4af37]/40 text-[9px] font-mono tracking-widest font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-accent/20 text-accent-strong border border-accent/40 text-[9px] font-mono tracking-widest font-bold">
                 BIG SCREEN SUITE
               </span>
             </div>
-            <div className="text-[10px] font-mono text-[#a89f91] flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#52b788] animate-pulse" />
+            <div className="text-[10px] font-mono text-ink-secondary flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-status-city animate-pulse" />
               <span>PRESIDIUM & DEWAN KURATOR ARSIP</span>
               <span>•</span>
-              <span className="text-[#f3e5ab] flex items-center gap-1">
-                <Clock className="w-3 h-3 text-[#d4af37]" />
+              <span className="text-accent-strong flex items-center gap-1">
+                <Clock className="w-3 h-3 text-accent" />
                 {currentTime}
               </span>
             </div>
@@ -193,13 +193,13 @@ export default function BigScreenPresentation({
         </div>
 
         {/* Center Presentation Mode Switcher */}
-        <div className="flex items-center bg-[#191713] border border-[#302a22] rounded-xl p-1 shadow-inner">
+        <div className="flex items-center bg-surface border border-outline rounded-xl p-1 shadow-inner">
           <button
             onClick={() => setActiveTab("spotlight")}
             className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === "spotlight"
-                ? "bg-gradient-to-r from-[#d4af37] to-[#b38f26] text-[#0f0e0c] shadow-md shadow-[#d4af37]/30 font-bold"
-                : "text-[#a89f91] hover:text-[#f5f2eb]"
+                ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
+                : "text-ink-secondary hover:text-ink"
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -209,8 +209,8 @@ export default function BigScreenPresentation({
             onClick={() => setActiveTab("warroom")}
             className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === "warroom"
-                ? "bg-gradient-to-r from-[#d4af37] to-[#b38f26] text-[#0f0e0c] shadow-md shadow-[#d4af37]/30 font-bold"
-                : "text-[#a89f91] hover:text-[#f5f2eb]"
+                ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
+                : "text-ink-secondary hover:text-ink"
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
@@ -220,8 +220,8 @@ export default function BigScreenPresentation({
             onClick={() => setActiveTab("map")}
             className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
               activeTab === "map"
-                ? "bg-gradient-to-r from-[#d4af37] to-[#b38f26] text-[#0f0e0c] shadow-md shadow-[#d4af37]/30 font-bold"
-                : "text-[#a89f91] hover:text-[#f5f2eb]"
+                ? "bg-gradient-to-r from-accent to-accent text-accent-contrast shadow-md shadow-accent/30 font-bold"
+                : "text-ink-secondary hover:text-ink"
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
@@ -236,19 +236,19 @@ export default function BigScreenPresentation({
               onClick={() => setIsPlaying(!isPlaying)}
               className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
                 isPlaying
-                  ? "bg-[#52b788]/20 border-[#52b788]/60 text-[#82e0aa]"
-                  : "bg-[#1f1c17] border-[#302a22] text-[#d1c7b7] hover:border-[#d4af37]"
+                  ? "bg-status-city/20 border-status-city/60 text-status-city-strong"
+                  : "bg-surface-raised border-outline text-ink-secondary hover:border-accent"
               }`}
               title="Auto-play tur presentasi setiap 8 detik (P)"
             >
-              {isPlaying ? <Pause className="w-3.5 h-3.5 text-[#52b788]" /> : <Play className="w-3.5 h-3.5 text-[#d4af37]" />}
+              {isPlaying ? <Pause className="w-3.5 h-3.5 text-status-city" /> : <Play className="w-3.5 h-3.5 text-accent" />}
               <span>{isPlaying ? "Tur Berjalan" : "Auto-Tur"}</span>
             </button>
           )}
 
           <button
             onClick={toggleFullscreen}
-            className="p-2 rounded-lg bg-[#1f1c17] hover:bg-[#2c2820] text-[#d1c7b7] hover:text-[#f3e5ab] border border-[#302a22] transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-surface-raised hover:bg-surface-raised text-ink-secondary hover:text-accent-strong border border-outline transition-colors cursor-pointer"
             title="Layar Penuh (F)"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -256,7 +256,7 @@ export default function BigScreenPresentation({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-lg bg-[#241717] hover:bg-[#381c1c] text-red-300 border border-red-900/40 transition-colors cursor-pointer"
+            className="p-2 rounded-lg bg-danger-surface hover:bg-danger-surface text-danger border border-danger/40 transition-colors cursor-pointer"
             title="Tutup Mode Layar Lebar (Esc)"
           >
             <X className="w-4 h-4" />
@@ -283,18 +283,18 @@ export default function BigScreenPresentation({
                       status={currentBuilding.status}
                       didirikan={currentBuilding.didirikan}
                     />
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-overlay/80 to-transparent pointer-events-none" />
                   </div>
 
                   {/* Classic Bottom-Centered Plaque (Never clipped by arch!) */}
-                  <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap px-4 py-1 rounded-full bg-[#d4af37] text-[#0b0a08] text-xs font-mono tracking-widest font-bold uppercase shadow-lg">
+                  <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap px-4 py-1 rounded-full bg-accent text-accent-contrast text-xs font-mono tracking-widest font-bold uppercase shadow-lg">
                     NO. {padNumber(currentBuilding.no)} · {currentBuilding.status}
                   </div>
                 </div>
 
                 {/* Caption & Navigation Outside Arch Frame */}
-                <div className="w-full max-w-md bg-[#141310] border border-[#302a22] rounded-xl p-3 text-center space-y-1.5 shadow-lg">
-                  <p className="text-xs font-serif italic text-[#f3e5ab] line-clamp-2">
+                <div className="w-full max-w-md bg-surface border border-outline rounded-xl p-3 text-center space-y-1.5 shadow-lg">
+                  <p className="text-xs font-serif italic text-accent-strong line-clamp-2">
                     “{currentPhoto?.cap || currentBuilding.nama}”
                   </p>
                   {hasPhotos && currentBuilding.fotos.length > 1 && (
@@ -304,7 +304,7 @@ export default function BigScreenPresentation({
                           key={pIdx}
                           onClick={() => setPhotoIndex(pIdx)}
                           className={`w-2 h-2 rounded-full transition-all ${
-                            pIdx === photoIndex ? "w-5 bg-[#d4af37]" : "bg-[#3d372c]"
+                            pIdx === photoIndex ? "w-5 bg-accent" : "bg-surface-hover"
                           }`}
                         />
                       ))}
@@ -317,7 +317,7 @@ export default function BigScreenPresentation({
               <div className="lg:col-span-7 space-y-5 h-full flex flex-col justify-center">
                 <div className="space-y-2">
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono uppercase tracking-widest text-[#d4af37] font-bold">
+                    <span className="text-xs font-mono uppercase tracking-widest text-accent font-bold">
                       INVENTARIS RESMI #{padNumber(currentBuilding.no)}
                     </span>
                     <span
@@ -328,88 +328,88 @@ export default function BigScreenPresentation({
                       {currentBuilding.status}
                     </span>
                     {currentBuilding.tahunDidirikan && (
-                      <span className="text-xs font-mono text-[#a89f91] bg-[#1a1814] px-2.5 py-0.5 rounded-md border border-[#2c2822]">
+                      <span className="text-xs font-mono text-ink-secondary bg-surface px-2.5 py-0.5 rounded-md border border-outline">
                         ✦ {currentBuilding.didirikan}
                       </span>
                     )}
                   </div>
 
-                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#f5f2eb] tracking-tight leading-tight">
+                  <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-ink tracking-tight leading-tight">
                     {currentBuilding.nama}
                   </h1>
                 </div>
 
                 {/* Key Attributes Ribbon */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3 rounded-xl border border-[#2c2822] bg-[#151411]/80 backdrop-blur-sm">
-                    <div className="text-[10px] font-mono text-[#8a7f70] uppercase flex items-center gap-1 mb-1">
-                      <Calendar className="w-3 h-3 text-[#d4af37]" />
+                  <div className="p-3 rounded-xl border border-outline bg-surface/80 backdrop-blur-sm">
+                    <div className="text-[10px] font-mono text-ink-muted uppercase flex items-center gap-1 mb-1">
+                      <Calendar className="w-3 h-3 text-accent" />
                       <span>Didirikan</span>
                     </div>
-                    <div className="font-semibold text-[#f5f2eb] text-sm">
+                    <div className="font-semibold text-ink text-sm">
                       {currentBuilding.didirikan || "—"}
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl border border-[#2c2822] bg-[#151411]/80 backdrop-blur-sm">
-                    <div className="text-[10px] font-mono text-[#8a7f70] uppercase flex items-center gap-1 mb-1">
-                      <FileText className="w-3 h-3 text-[#52b788]" />
+                  <div className="p-3 rounded-xl border border-outline bg-surface/80 backdrop-blur-sm">
+                    <div className="text-[10px] font-mono text-ink-muted uppercase flex items-center gap-1 mb-1">
+                      <FileText className="w-3 h-3 text-status-city" />
                       <span>Surat Keputusan (SK)</span>
                     </div>
-                    <div className="font-semibold text-[#f5f2eb] truncate text-xs">
+                    <div className="font-semibold text-ink truncate text-xs">
                       {currentBuilding.sk || "—"}
                     </div>
                   </div>
 
-                  <div className="col-span-2 sm:col-span-1 p-3 rounded-xl border border-[#2c2822] bg-[#151411]/80 backdrop-blur-sm">
-                    <div className="text-[10px] font-mono text-[#8a7f70] uppercase flex items-center gap-1 mb-1">
-                      <Calendar className="w-3 h-3 text-[#5a94d6]" />
+                  <div className="col-span-2 sm:col-span-1 p-3 rounded-xl border border-outline bg-surface/80 backdrop-blur-sm">
+                    <div className="text-[10px] font-mono text-ink-muted uppercase flex items-center gap-1 mb-1">
+                      <Calendar className="w-3 h-3 text-status-provincial" />
                       <span>Tanggal SK</span>
                     </div>
-                    <div className="font-semibold text-[#f5f2eb] text-xs">
+                    <div className="font-semibold text-ink text-xs">
                       {currentBuilding.tglSK || "—"}
                     </div>
                   </div>
                 </div>
 
                 {/* Historical Narrative Box */}
-                <div className="p-5 rounded-2xl border border-[#302a22] bg-[#141310]/90 backdrop-blur-md space-y-2 relative shadow-xl">
-                  <div className="text-[11px] font-mono uppercase tracking-widest text-[#d4af37] flex items-center justify-between">
+                <div className="p-5 rounded-2xl border border-outline bg-surface/90 backdrop-blur-md space-y-2 relative shadow-xl">
+                  <div className="text-[11px] font-mono uppercase tracking-widest text-accent flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Narasi Sejarah & Arsitektur</span>
                     </span>
                     <button
                       onClick={() => onEditItem(currentBuilding)}
-                      className="px-2.5 py-1 rounded bg-[#d4af37]/20 hover:bg-[#d4af37] text-[#f3e5ab] hover:text-[#0b0a08] border border-[#d4af37]/50 text-[10px] font-mono flex items-center gap-1 transition-all cursor-pointer"
+                      className="px-2.5 py-1 rounded bg-accent/20 hover:bg-accent text-accent-strong hover:text-accent-contrast border border-accent/50 text-[10px] font-mono flex items-center gap-1 transition-all cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" />
                       <span>Edit Langsung (Live)</span>
                     </button>
                   </div>
-                  <p className="text-sm text-[#d4cbbe] leading-relaxed font-light max-h-36 overflow-y-auto">
+                  <p className="text-sm text-ink-secondary leading-relaxed font-light max-h-36 overflow-y-auto">
                     {currentBuilding.narasi || "Narasi sejarah gedung belum dilengkapi. Klik tombol 'Edit Langsung' untuk menambahkan keterangan arsitektur dan sejarah berdirinya."}
                   </p>
                 </div>
 
                 {/* Address & GPS Pulse Badge */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-[#2c2822] bg-[#12110e]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-outline bg-surface">
                   <div className="flex items-center gap-2.5">
                     <div className="relative flex items-center justify-center">
-                      <span className="w-3 h-3 rounded-full bg-[#52b788]" />
-                      <span className="absolute w-3 h-3 rounded-full bg-[#52b788] radar-ping" />
+                      <span className="w-3 h-3 rounded-full bg-status-city" />
+                      <span className="absolute w-3 h-3 rounded-full bg-status-city radar-ping" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-semibold text-[#f5f2eb]">
+                      <div className="text-[11px] font-semibold text-ink">
                         {currentBuilding.alamat || "Alamat belum tercatat lengkap"}
                       </div>
-                      <div className="text-[10px] font-mono text-[#8a7f70]">
+                      <div className="text-[10px] font-mono text-ink-muted">
                         KOORDINAT: {currentBuilding.lat && currentBuilding.lng ? `${currentBuilding.lat}, ${currentBuilding.lng}` : "BELUM DISET"}
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-right text-xs font-mono text-[#d4af37]">
+                  <div className="text-right text-xs font-mono text-accent">
                     GEDUNG {currentIndex + 1} / {items.length}
                   </div>
                 </div>
@@ -417,10 +417,10 @@ export default function BigScreenPresentation({
             </div>
 
             {/* Bottom Rolling Ticker Carousel */}
-            <div className="border-t border-[#2c2822] pt-4 flex items-center gap-3">
+            <div className="border-t border-outline pt-4 flex items-center gap-3">
               <button
                 onClick={handlePrev}
-                className="p-3 rounded-xl border border-[#302a22] bg-[#161512] hover:bg-[#d4af37] hover:text-[#0b0a08] text-[#f5f2eb] transition-all cursor-pointer flex-shrink-0"
+                className="p-3 rounded-xl border border-outline bg-surface hover:bg-accent hover:text-accent-contrast text-ink transition-all cursor-pointer flex-shrink-0"
                 title="Bangunan Sebelumnya (←)"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -441,23 +441,23 @@ export default function BigScreenPresentation({
                       }}
                       className={`flex-shrink-0 w-36 p-2 rounded-xl border cursor-pointer transition-all duration-300 ${
                         isCur
-                          ? "bg-[#252119] border-[#d4af37] shadow-lg shadow-[#d4af37]/20 scale-105"
-                          : "bg-[#141310] border-[#25221b] hover:border-[#3d372c] opacity-60 hover:opacity-100"
+                          ? "bg-surface-raised border-accent shadow-lg shadow-accent/20 scale-105"
+                          : "bg-surface border-outline hover:border-outline-strong opacity-60 hover:opacity-100"
                       }`}
                     >
-                      <div className="w-full h-12 rounded-lg bg-[#0b0a08] overflow-hidden mb-1 relative">
+                      <div className="w-full h-12 rounded-lg bg-canvas overflow-hidden mb-1 relative">
                         {thumb ? (
                           <img src={thumb} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[9px] font-mono text-[#5a5245]">
+                          <div className="w-full h-full flex items-center justify-center text-[9px] font-mono text-ink-muted">
                             NO FOTO
                           </div>
                         )}
-                        <span className="absolute top-1 left-1 px-1 rounded bg-black/70 text-[8px] font-mono text-[#d4af37] font-bold">
+                        <span className="absolute top-1 left-1 px-1 rounded bg-overlay/70 text-[8px] font-mono text-accent font-bold">
                           #{padNumber(b.no)}
                         </span>
                       </div>
-                      <div className="text-[10px] font-medium text-[#f5f2eb] truncate">
+                      <div className="text-[10px] font-medium text-ink truncate">
                         {b.nama}
                       </div>
                     </div>
@@ -467,7 +467,7 @@ export default function BigScreenPresentation({
 
               <button
                 onClick={handleNext}
-                className="p-3 rounded-xl border border-[#302a22] bg-[#161512] hover:bg-[#d4af37] hover:text-[#0b0a08] text-[#f5f2eb] transition-all cursor-pointer flex-shrink-0"
+                className="p-3 rounded-xl border border-outline bg-surface hover:bg-accent hover:text-accent-contrast text-ink transition-all cursor-pointer flex-shrink-0"
                 title="Bangunan Berikutnya (→)"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -481,50 +481,50 @@ export default function BigScreenPresentation({
           <div className="h-full max-w-7xl mx-auto w-full flex flex-col justify-between gap-6 overflow-y-auto animate-fade-in">
             {/* 4 Big Impact KPI Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-6 rounded-2xl border border-[#d4af37]/40 bg-gradient-to-br from-[#1c1913] to-[#12110e] shadow-xl relative overflow-hidden">
-                <div className="text-xs font-mono uppercase tracking-widest text-[#d4af37]">
+              <div className="p-6 rounded-2xl border border-accent/40 bg-gradient-to-br from-surface to-surface shadow-xl relative overflow-hidden">
+                <div className="text-xs font-mono uppercase tracking-widest text-accent">
                   Total Bangunan Cagar Budaya
                 </div>
-                <div className="text-5xl sm:text-6xl font-serif font-bold text-[#f3e5ab] my-2">
+                <div className="text-5xl sm:text-6xl font-serif font-bold text-accent-strong my-2">
                   {padNumber(items.length)}
                 </div>
-                <p className="text-xs text-[#a89f91]">
+                <p className="text-xs text-ink-secondary">
                   100% Gedung GPIB terverifikasi dalam inventarisasi
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl border border-[#c8a24a]/30 bg-[#141310] shadow-lg">
-                <div className="text-xs font-mono uppercase tracking-widest text-[#d4af37]">
+              <div className="p-6 rounded-2xl border border-accent/30 bg-surface shadow-lg">
+                <div className="text-xs font-mono uppercase tracking-widest text-accent">
                   Peringkat Nasional
                 </div>
-                <div className="text-5xl sm:text-6xl font-serif font-bold text-[#d4af37] my-2">
+                <div className="text-5xl sm:text-6xl font-serif font-bold text-accent my-2">
                   {analytics.statusCounts["Nasional"]}
                 </div>
-                <p className="text-xs text-[#a89f91]">
+                <p className="text-xs text-ink-secondary">
                   Ditetapkan langsung melalui Keputusan Menteri
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl border border-[#5a94d6]/30 bg-[#141310] shadow-lg">
-                <div className="text-xs font-mono uppercase tracking-widest text-[#5a94d6]">
+              <div className="p-6 rounded-2xl border border-status-provincial/30 bg-surface shadow-lg">
+                <div className="text-xs font-mono uppercase tracking-widest text-status-provincial">
                   Titik Peta GPS Terdaftar
                 </div>
-                <div className="text-5xl sm:text-6xl font-serif font-bold text-[#8eb8eb] my-2">
+                <div className="text-5xl sm:text-6xl font-serif font-bold text-status-provincial-strong my-2">
                   {analytics.withCoords}
                 </div>
-                <p className="text-xs text-[#a89f91]">
+                <p className="text-xs text-ink-secondary">
                   Koordinat geografis akurat siap visualisasi
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl border border-[#52b788]/30 bg-[#141310] shadow-lg">
-                <div className="text-xs font-mono uppercase tracking-widest text-[#52b788]">
+              <div className="p-6 rounded-2xl border border-status-city/30 bg-surface shadow-lg">
+                <div className="text-xs font-mono uppercase tracking-widest text-status-city">
                   Berkas Foto Terdokumentasi
                 </div>
-                <div className="text-5xl sm:text-6xl font-serif font-bold text-[#82e0aa] my-2">
+                <div className="text-5xl sm:text-6xl font-serif font-bold text-status-city-strong my-2">
                   {analytics.withPhoto}
                 </div>
-                <p className="text-xs text-[#a89f91]">
+                <p className="text-xs text-ink-secondary">
                   Tersimpan di Supabase Cloud Storage
                 </p>
               </div>
@@ -533,12 +533,12 @@ export default function BigScreenPresentation({
             {/* Century / Historical Era Breakdown */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Status Breakdown Bar Gauges */}
-              <div className="p-6 rounded-2xl border border-[#302a22] bg-[#141310]/90 space-y-4 shadow-xl">
-                <div className="flex items-center justify-between border-b border-[#25221b] pb-3">
-                  <span className="font-serif font-bold text-lg text-[#f5f2eb]">
+              <div className="p-6 rounded-2xl border border-outline bg-surface/90 space-y-4 shadow-xl">
+                <div className="flex items-center justify-between border-b border-outline pb-3">
+                  <span className="font-serif font-bold text-lg text-ink">
                     Pembagian Kategori Penetapan
                   </span>
-                  <span className="text-xs font-mono text-[#d4af37]">
+                  <span className="text-xs font-mono text-accent">
                     REGULASI RESMI
                   </span>
                 </div>
@@ -550,10 +550,10 @@ export default function BigScreenPresentation({
                     return (
                       <div key={st} className="space-y-1">
                         <div className="flex justify-between text-xs font-mono">
-                          <span className="text-[#f5f2eb] font-semibold">{st}</span>
-                          <span className="text-[#d4af37]">{count} Bangunan ({pct}%)</span>
+                          <span className="text-ink font-semibold">{st}</span>
+                          <span className="text-accent">{count} Bangunan ({pct}%)</span>
                         </div>
-                        <div className="w-full h-3 rounded-full bg-[#1e1c17] overflow-hidden p-0.5">
+                        <div className="w-full h-3 rounded-full bg-surface-raised overflow-hidden p-0.5">
                           <div
                             className="h-full rounded-full transition-all duration-1000"
                             style={{
@@ -569,12 +569,12 @@ export default function BigScreenPresentation({
               </div>
 
               {/* Century / Era Timeline */}
-              <div className="p-6 rounded-2xl border border-[#302a22] bg-[#141310]/90 space-y-4 shadow-xl">
-                <div className="flex items-center justify-between border-b border-[#25221b] pb-3">
-                  <span className="font-serif font-bold text-lg text-[#f5f2eb]">
+              <div className="p-6 rounded-2xl border border-outline bg-surface/90 space-y-4 shadow-xl">
+                <div className="flex items-center justify-between border-b border-outline pb-3">
+                  <span className="font-serif font-bold text-lg text-ink">
                     Rentang Era Berdirinya Bangunan
                   </span>
-                  <span className="text-xs font-mono text-[#52b788]">
+                  <span className="text-xs font-mono text-status-city">
                     SEJARAH NUSANTARA
                   </span>
                 </div>
@@ -583,11 +583,11 @@ export default function BigScreenPresentation({
                   {Object.entries(analytics.centuries).map(([era, count]) => {
                     const pct = Math.round((count / (items.length || 1)) * 100);
                     return (
-                      <div key={era} className="p-2.5 rounded-xl border border-[#25221b] bg-[#171612] flex items-center justify-between text-xs font-mono">
-                        <span className="text-[#f5f2eb] font-medium">{era}</span>
+                      <div key={era} className="p-2.5 rounded-xl border border-outline bg-surface flex items-center justify-between text-xs font-mono">
+                        <span className="text-ink font-medium">{era}</span>
                         <div className="flex items-center gap-3">
-                          <span className="text-xs text-[#a89f91]">{pct}%</span>
-                          <span className="px-2.5 py-0.5 rounded bg-[#d4af37]/20 text-[#f3e5ab] font-bold">
+                          <span className="text-xs text-ink-secondary">{pct}%</span>
+                          <span className="px-2.5 py-0.5 rounded bg-accent/20 text-accent-strong font-bold">
                             {count} Gedung
                           </span>
                         </div>
@@ -599,16 +599,16 @@ export default function BigScreenPresentation({
             </div>
 
             {/* Executive Action Banner */}
-            <div className="p-5 rounded-2xl border border-[#d4af37]/40 bg-gradient-to-r from-[#1c1912] via-[#241f14] to-[#1c1912] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xl">
+            <div className="p-5 rounded-2xl border border-accent/40 bg-gradient-to-r from-surface via-surface-raised to-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xl">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-[#d4af37]/20 text-[#f3e5ab]">
-                  <Building2 className="w-6 h-6 text-[#d4af37]" />
+                <div className="p-3 rounded-xl bg-accent/20 text-accent-strong">
+                  <Building2 className="w-6 h-6 text-accent" />
                 </div>
                 <div>
-                  <h4 className="font-serif font-bold text-base text-[#f5f2eb]">
+                  <h4 className="font-serif font-bold text-base text-ink">
                     Kelola & Perbarui Data Secara Langsung di Panggung
                   </h4>
-                  <p className="text-xs text-[#a89f91]">
+                  <p className="text-xs text-ink-secondary">
                     Pilih gedung mana saja dari teater spotlight untuk mengubah narasi atau mengunggah foto resolusi tinggi.
                   </p>
                 </div>
@@ -616,7 +616,7 @@ export default function BigScreenPresentation({
 
               <button
                 onClick={() => setActiveTab("spotlight")}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b38f26] text-[#0b0a08] text-xs font-bold hover:brightness-110 shadow-lg shadow-[#d4af37]/20 cursor-pointer transition-all"
+                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-accent to-accent text-accent-contrast text-xs font-bold hover:brightness-110 shadow-lg shadow-accent/20 cursor-pointer transition-all"
               >
                 Buka Teater Spotlight ➔
               </button>
@@ -627,21 +627,21 @@ export default function BigScreenPresentation({
         {/* VIEW 3: RADAR SEBARAN GPS MAP */}
         {activeTab === "map" && (
           <div className="h-full max-w-7xl mx-auto w-full flex flex-col justify-between gap-4 animate-fade-in">
-            <div className="flex items-center justify-between border-b border-[#2c2822] pb-3">
+            <div className="flex items-center justify-between border-b border-outline pb-3">
               <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-[#5a94d6] font-bold">
+                <span className="text-xs font-mono uppercase tracking-widest text-status-provincial font-bold">
                   PETA SEBARAN NASIONAL
                 </span>
-                <h3 className="text-2xl font-serif font-bold text-[#f5f2eb]">
+                <h3 className="text-2xl font-serif font-bold text-ink">
                   Pemetaan 35 Bangunan Cagar Budaya GPIB
                 </h3>
               </div>
-              <div className="text-xs font-mono text-[#a89f91]">
+              <div className="text-xs font-mono text-ink-secondary">
                 Klik marker pada peta untuk melihat detail & foto gereja
               </div>
             </div>
 
-            <div className="flex-1 min-h-[500px] h-[calc(100vh-220px)] rounded-2xl border border-[#302a22] overflow-hidden shadow-2xl relative">
+            <div className="flex-1 min-h-[500px] h-[calc(100vh-220px)] rounded-2xl border border-outline overflow-hidden shadow-2xl relative">
               <MapInteractive
                 items={items}
                 height="100%"

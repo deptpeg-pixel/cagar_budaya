@@ -1,4 +1,5 @@
 export type CagarBudayaStatus = "Nasional" | "Provinsi" | "Kota" | "Kabupaten";
+export type EraArsitektur = "17" | "18" | "19" | "20";
 
 export interface FotoBangunan {
   id?: string;
@@ -13,6 +14,7 @@ export interface CagarBudayaItem {
   nama: string;
   didirikan: string;
   tahunDidirikan?: number | null;
+  eraArsitektur?: EraArsitektur | null;
   status: CagarBudayaStatus;
   sk: string;
   tglSK: string;

@@ -2,6 +2,10 @@
 
 Aplikasi web modern berbasis **Next.js 15/16 + React 19 + Tailwind CSS + Supabase + Vercel** untuk inventarisasi 35 bangunan cagar budaya bersejarah Gereja Protestan di Indonesia bagian Barat (GPIB).
 
+## Design System
+
+Identitas visual, token warna, tipografi, dan pola komponen terdokumentasi di [Design System](docs/design-system.md). Gunakan token semantik yang didefinisikan di `src/lib/design-tokens/` saat menambah UI.
+
 ---
 
 ## Fitur Utama

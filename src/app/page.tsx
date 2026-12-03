@@ -1,106 +1,95 @@
-"use client";
+import type { Metadata } from "next";
+import PublicArchiveApp from "@/components/PublicArchiveApp";
+import { getServerBangunanList } from "@/lib/supabase/cagar-budaya-server";
 
-import { useEffect, useState } from "react";
-import { Navbar } from "@/components/Navbar";
-import DeckView from "@/components/DeckView";
-import CatalogView from "@/components/CatalogView";
-import OverviewModal from "@/components/OverviewModal";
-import { CagarBudayaItem } from "@/lib/types";
-import { fetchAllBangunan } from "@/lib/supabase/service";
-import { INITIAL_CAGAR_BUDAYA } from "@/data/initialData";
+export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const [items, setItems] = useState<CagarBudayaItem[]>(INITIAL_CAGAR_BUDAYA);
-  // Default to the Luxury Exhibition / Catalog Experience ("grid") for maximum "Stop Scrolling" impact
-  const [viewMode, setViewMode] = useState<"deck" | "grid">("grid");
-  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-  const [overviewOpen, setOverviewOpen] = useState(false);
+interface HomePageProps {
+  searchParams: Promise<{ monumen?: string }>;
+}
 
-  // Load latest data from Supabase or local storage
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const data = await fetchAllBangunan();
-        if (data && data.length > 0) {
-          setItems(data);
-        }
-      } catch (err) {
-        console.error("Error loading cagar budaya data:", err);
-      }
-    }
-    loadData();
-  }, []);
+function findMonument(
+  items: Awaited<ReturnType<typeof getServerBangunanList>>["items"],
+  monumenParam?: string
+) {
+  if (!monumenParam) return null;
+  const normalized = monumenParam.trim().toLowerCase();
+  return (
+    items.find(
+      (b) => b.id.toLowerCase() === normalized || String(b.no) === normalized
+    ) || null
+  );
+}
 
-  // Jump to specific slide kind
-  const handleJumpToSlide = (
-    kind: "cover" | "ledger" | "map" | "stats" | number
-  ) => {
-    setViewMode("deck");
-    if (kind === "cover") setCurrentSlideIndex(0);
-    else if (kind === "ledger") setCurrentSlideIndex(1);
-    else if (kind === "map") setCurrentSlideIndex(2);
-    else if (kind === "stats") setCurrentSlideIndex(3 + items.length);
-    else if (typeof kind === "number") setCurrentSlideIndex(kind);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+export async function generateMetadata({
+  searchParams,
+}: HomePageProps): Promise<Metadata> {
+  const { monumen } = await searchParams;
+  const { items } = await getServerBangunanList();
+  const matched = findMonument(items, monumen);
+
+  if (matched) {
+    const heroPhoto = matched.fotos?.[0]?.src;
+    const isValidPhoto =
+      heroPhoto && /^https?:\/\//i.test(heroPhoto) && !/\.(mp4|webm|mov|mkv)$/i.test(heroPhoto);
+    const description = `${matched.didirikan || "Bangunan Bersejarah"} · Status ${matched.status} · ${matched.alamat}. ${matched.narasi}`.slice(
+      0,
+      260
+    );
+
+    return {
+      title: `${matched.nama} — Cagar Budaya GPIB`,
+      description,
+      openGraph: {
+        title: `${matched.nama} — Cagar Budaya GPIB`,
+        description,
+        images: isValidPhoto
+          ? [{ url: heroPhoto, alt: matched.nama }]
+          : [{ url: "/og-image.jpg", width: 1200, height: 630, alt: matched.nama }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${matched.nama} — Cagar Budaya GPIB`,
+        description,
+        images: [isValidPhoto ? heroPhoto : "/og-image.jpg"],
+      },
+    };
+  }
+
+  const count = items.length;
+  const mappedCount = items.filter(
+    (b) =>
+      b.lat !== null &&
+      b.lng !== null &&
+      Number.isFinite(b.lat) &&
+      Number.isFinite(b.lng)
+  ).length;
+
+  const description = `Eksibisi digital & inventarisasi resmi ${count} bangunan cagar budaya bersejarah GPIB (${mappedCount} titik terpetakan di Nusantara) beserta sejarah arsitektur, tahun pendirian, dan surat keputusan pelestariannya.`;
+
+  return {
+    title: `Cagar Budaya GPIB (${count} Situs) — Arsip Arsitektur & Sejarah Nusantara`,
+    description,
+    openGraph: {
+      title: `Cagar Budaya GPIB — ${count} Warisan Arsitektur & Iman di Nusantara`,
+      description,
+    },
+    twitter: {
+      title: `Cagar Budaya GPIB — ${count} Warisan Arsitektur & Iman di Nusantara`,
+      description,
+    },
   };
+}
 
-  // Jump to specific building slide
-  const handleOpenBuildingInDeck = (buildingNo: number) => {
-    const idx = items.findIndex((b) => b.no === buildingNo);
-    if (idx >= 0) {
-      setViewMode("deck");
-      setCurrentSlideIndex(3 + idx);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
-
-  // Jump to Map slide focusing on building
-  const handleOpenMapAt = () => {
-    setViewMode("deck");
-    setCurrentSlideIndex(2);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { monumen } = await searchParams;
+  const { items } = await getServerBangunanList();
+  const matched = findMonument(items, monumen);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080706] text-[#f5f2eb] grain-overlay">
-      {/* Navigation Bar */}
-      <Navbar
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-        onJumpToSlide={handleJumpToSlide}
-        onOpenOverview={() => setOverviewOpen(true)}
-      />
-
-      {/* Main View Mode Content */}
-      <div className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-        {viewMode === "grid" ? (
-          <CatalogView
-            items={items}
-            onOpenDeckAt={handleOpenBuildingInDeck}
-            onOpenMapAt={handleOpenMapAt}
-          />
-        ) : (
-          <DeckView
-            items={items}
-            currentSlideIndex={currentSlideIndex}
-            onSlideChange={setCurrentSlideIndex}
-            onOpenOverview={() => setOverviewOpen(true)}
-          />
-        )}
-      </div>
-
-      {/* Quick Overview Modal */}
-      <OverviewModal
-        isOpen={overviewOpen}
-        onClose={() => setOverviewOpen(false)}
-        items={items}
-        onSelectBuilding={(buildingNo) => {
-          handleOpenBuildingInDeck(buildingNo);
-        }}
-        onSelectSection={(sec) => {
-          handleJumpToSlide(sec);
-        }}
-      />
-    </div>
+    <PublicArchiveApp
+      initialItems={items}
+      initialMonumenId={matched?.id ?? null}
+    />
   );
 }

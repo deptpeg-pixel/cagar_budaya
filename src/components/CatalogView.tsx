@@ -1,28 +1,37 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { 
   Search, 
   MapPin, 
   Calendar, 
   FileText, 
-  Layers,
   ArrowUpDown,
   Compass,
   Clock,
   Award,
+  ChevronLeft,
   ChevronRight,
   BookOpen,
-  Eye
+  Eye,
+  RotateCcw
 } from "lucide-react";
 import { CagarBudayaItem, CagarBudayaStatus } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
+import { typography } from "@/lib/design-tokens/typography";
+import {
+  ERA_DOSSIERS,
+  extractCityLabel,
+  extractFoundedYear,
+  getEraInfo,
+} from "@/lib/heritage-helpers";
 import MapInteractive from "./MapInteractive";
 import BuildingExhibitionModal from "./BuildingExhibitionModal";
 import ArchImage from "./ArchImage";
 
 interface CatalogViewProps {
   items: CagarBudayaItem[];
+  initialMonumenId?: string | null;
   onOpenDeckAt: (buildingNo: number) => void;
   onOpenMapAt: (buildingId: string) => void;
 }
@@ -35,56 +44,59 @@ const STATUS_FILTERS: (CagarBudayaStatus | "Semua")[] = [
   "Kabupaten",
 ];
 
-const ERA_TABS = [
-  {
-    id: "all",
-    label: "Seluruh Abad (1695–1950)",
-    sub: "Monumen Bersejarah",
-    desc: "Lintasan lengkap lebih dari tiga abad warisan arsitektur gereja di Indonesia.",
-  },
-  {
-    id: "17",
-    label: "Abad XVII (< 1700)",
-    sub: "Era Barok & Portugis",
-    desc: "Periode paling awal kekristenan di Nusantara dengan konstruksi batu bata tebal dan mimbar ukir Barok.",
-  },
-  {
-    id: "18",
-    label: "Abad XVIII (1700–1799)",
-    sub: "Era Kubah Oktagonal",
-    desc: "Ditandai dengan lahirnya mahakarya kubah tembaga Gereja Blenduk Semarang dan Gereja Tugu.",
-  },
-  {
-    id: "19",
-    label: "Abad XIX (1800–1899)",
-    sub: "Era Klasikisme & Neo-Gotik",
-    desc: "Zaman keemasan arsitektur rotunda Dorika (Willemskerk Jakarta) hingga gereja besi (Gereja Merah Probolinggo).",
-  },
-  {
-    id: "20",
-    label: "Abad XX (1900+)",
-    sub: "Era Art Deco & Tropis",
-    desc: "Perpaduan langgam Eropa modern dan adaptasi iklim tropis Nusantara karya arsitek ternama.",
-  },
-];
-
 export default function CatalogView({
   items,
+  initialMonumenId = null,
   onOpenDeckAt,
 }: CatalogViewProps) {
   const [search, setSearch] = useState("");
   const [activeStatus, setActiveStatus] = useState<CagarBudayaStatus | "Semua">("Semua");
   const [activeEra, setActiveEra] = useState<string>("all");
+  const [activeRegion, setActiveRegion] = useState<string>("Semua");
   const [sortBy, setSortBy] = useState<"no" | "nama" | "tahun">("no");
 
   // Spotlight hero carousel index
   const [heroIdx, setHeroIdx] = useState(0);
 
-  // Selected building for Museum Exhibition Modal
-  const [exhibitionBuilding, setExhibitionBuilding] = useState<CagarBudayaItem | null>(null);
+  // Selected building for Museum Exhibition Modal (supports SSR deep-link ?monumen=)
+  const [exhibitionBuilding, setExhibitionBuilding] = useState<CagarBudayaItem | null>(
+    () =>
+      initialMonumenId
+        ? items.find((b) => b.id === initialMonumenId) || null
+        : null
+  );
 
   // Map focused building
   const [focusedMapId, setFocusedMapId] = useState<string | null>(null);
+
+  const openMonumentExhibition = useCallback((building: CagarBudayaItem | null) => {
+    setExhibitionBuilding(building);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (building) {
+      url.searchParams.set("monumen", building.id);
+    } else {
+      url.searchParams.delete("monumen");
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const monumenParam = params.get("monumen");
+      if (!monumenParam) {
+        setExhibitionBuilding(null);
+        return;
+      }
+      const found = items.find(
+        (b) => b.id.toLowerCase() === monumenParam.toLowerCase()
+      );
+      setExhibitionBuilding(found || null);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [items]);
 
   // Featured iconic monuments for the Hero Spotlight
   const heroSpotlights = useMemo(() => {
@@ -114,19 +126,65 @@ export default function CatalogView({
     return counts;
   }, [items]);
 
+  // Era counts & representative monuments for architectural chronology
+  const eraCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: items.length,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      unknown: 0,
+    };
+    items.forEach((b) => {
+      const era = getEraInfo(b.tahunDidirikan, b.didirikan, b.eraArsitektur);
+      if (era) counts[era.id] = (counts[era.id] || 0) + 1;
+      else counts.unknown += 1;
+    });
+    return counts;
+  }, [items]);
+
+  const activeEraDossier = useMemo(
+    () => ERA_DOSSIERS.find((e) => e.id === activeEra) || ERA_DOSSIERS[0],
+    [activeEra]
+  );
+
+  const eraRepresentativeItems = useMemo(() => {
+    if (activeEra === "all") return items.slice(0, 6);
+    if (activeEra === "unknown") {
+      return items.filter(
+        (b) => !getEraInfo(b.tahunDidirikan, b.didirikan, b.eraArsitektur)
+      );
+    }
+    return items.filter(
+      (b) =>
+        getEraInfo(b.tahunDidirikan, b.didirikan, b.eraArsitektur)?.id ===
+        activeEra
+    );
+  }, [items, activeEra]);
+
+  // Normalized region / city list
+  const availableRegions = useMemo(() => {
+    const set = new Set<string>();
+    items.forEach((b) => set.add(extractCityLabel(b)));
+    return ["Semua", ...Array.from(set).sort((a, b) => a.localeCompare(b, "id"))];
+  }, [items]);
+
   // Filtered & Sorted items
   const filteredItems = useMemo(() => {
     const result = items.filter((b) => {
       const matchStatus = activeStatus === "Semua" || b.status === activeStatus;
+      const matchRegion =
+        activeRegion === "Semua" || extractCityLabel(b) === activeRegion;
 
       let matchEra = true;
       if (activeEra !== "all") {
-        const y = b.tahunDidirikan;
-        if (!y) matchEra = false;
-        else if (activeEra === "17") matchEra = y < 1700;
-        else if (activeEra === "18") matchEra = y >= 1700 && y < 1800;
-        else if (activeEra === "19") matchEra = y >= 1800 && y < 1900;
-        else if (activeEra === "20") matchEra = y >= 1900;
+        const era = getEraInfo(b.tahunDidirikan, b.didirikan, b.eraArsitektur);
+        if (activeEra === "unknown") {
+          matchEra = !era;
+        } else {
+          matchEra = era?.id === activeEra;
+        }
       }
 
       const q = search.toLowerCase();
@@ -139,20 +197,35 @@ export default function CatalogView({
         b.narasi.toLowerCase().includes(q) ||
         String(b.no).includes(q);
 
-      return matchStatus && matchEra && matchSearch;
+      return matchStatus && matchRegion && matchEra && matchSearch;
     });
 
     result.sort((a, b) => {
       if (sortBy === "no") return a.no - b.no;
       if (sortBy === "nama") return a.nama.localeCompare(b.nama, "id");
       if (sortBy === "tahun") {
-        return (a.tahunDidirikan || 9999) - (b.tahunDidirikan || 9999);
+        const yA = extractFoundedYear(a.didirikan, a.tahunDidirikan) || 9999;
+        const yB = extractFoundedYear(b.didirikan, b.tahunDidirikan) || 9999;
+        return yA - yB;
       }
       return 0;
     });
 
     return result;
-  }, [items, activeStatus, activeEra, search, sortBy]);
+  }, [items, activeStatus, activeRegion, activeEra, search, sortBy]);
+
+  const hasActiveFilter =
+    Boolean(search) ||
+    activeStatus !== "Semua" ||
+    activeEra !== "all" ||
+    activeRegion !== "Semua";
+
+  const resetAllFilters = () => {
+    setSearch("");
+    setActiveStatus("Semua");
+    setActiveEra("all");
+    setActiveRegion("Semua");
+  };
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -160,86 +233,82 @@ export default function CatalogView({
   };
 
   return (
-    <div className="min-h-screen exhibition-bg text-[#f5f2eb] relative overflow-hidden">
+    <div className="min-h-screen exhibition-bg text-ink relative overflow-hidden">
       {/* ==================== 1. MONUMENTAL HERO SECTION ==================== */}
       <section className="relative pt-5 pb-6 sm:pt-8 sm:pb-10 lg:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         {/* Cathedral Light Beam Effect */}
-        <div className="pointer-events-none absolute -top-40 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-b from-[#d4af37]/15 via-[#d4af37]/5 to-transparent blur-3xl cathedral-beam" />
+        <div className="pointer-events-none absolute -top-40 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-b from-accent/15 via-accent/5 to-transparent blur-3xl cathedral-beam" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-center relative z-10">
           {/* Left Hero Copy */}
           <div className="lg:col-span-7 space-y-4 sm:space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#d4af37]/40 bg-[#d4af37]/10 backdrop-blur-md">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37]" />
-              <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider sm:tracking-widest text-[#f3e5ab] font-semibold">
-                Arsip Warisan Gereja GPIB
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-accent/40 bg-accent/10 backdrop-blur-md">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+              <span className={`${typography.styles.eyebrow} text-accent-strong`}>
+                Arsip Arsitektur & Sejarah GPIB
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-serif font-bold tracking-tight leading-[1.1] text-[#f5f2eb]">
-              Menelusuri Jejak Sejarah{" "}
-              <span className="shimmer-gold italic font-normal block sm:inline">
-                Gereja GPIB
+            <h1 className={typography.styles.heroTitle}>
+              Warisan Gereja GPIB
+              <span className="shimmer-gold italic font-normal block">
+                dalam Cerita Nusantara
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-lg text-[#c2b8a8] leading-relaxed font-light max-w-2xl">
+            <p className={`${typography.styles.narrative} max-w-2xl`}>
               Jelajahi{" "}
-              <strong className="text-[#f3e5ab] font-medium">
-                {items.length} bangunan bersejarah
+              <strong className="text-accent-strong font-medium">
+                {items.length} bangunan bersejarah GPIB
               </strong>{" "}
-              beserta kisah, status pelestarian, dan lokasinya di Indonesia.
+              melalui kisah arsitektur, tahun pendirian, lokasi, dan status
+              pelestariannya.
             </p>
 
             {/* Primary Call to Actions */}
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={() => scrollToSection("katalog-kurasi")}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#e8c86b] to-[#c59b27] text-[#0b0a08] font-bold text-xs sm:text-sm shadow-lg shadow-[#d4af37]/20 hover:brightness-110 flex items-center gap-2 transition-all cursor-pointer"
+                className="ui-button ui-button-primary text-xs sm:text-sm font-bold"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Jelajahi katalog</span>
+                <span>Jelajahi koleksi</span>
               </button>
 
               <button
                 onClick={() => scrollToSection("peta-nusantara")}
-                className="px-4 py-2.5 rounded-xl border border-[#2b261e] bg-[#12110e]/80 hover:border-[#5a94d6] text-[#c2b8a8] hover:text-white text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer"
+                className="ui-button ui-button-secondary text-xs sm:text-sm hover:border-status-provincial"
               >
-                <Compass className="w-4 h-4 text-[#5a94d6]" />
-                <span>Peta sebaran</span>
+                <Compass className="w-4 h-4 text-status-provincial" />
+                <span>Lihat peta sebaran</span>
               </button>
-
-              <span className="hidden lg:inline-flex items-center gap-1.5 text-xs text-[#8c8273]">
-                <Layers className="h-3.5 w-3.5 text-[#d4af37]" />
-                Mode slide tersedia
-              </span>
             </div>
 
             {/* Compact collection summary */}
             <div className="grid grid-cols-3 gap-2 pt-1">
-              <div className="rounded-xl border border-[#2c271e] bg-[#13110e]/80 px-3 py-2 sm:p-3.5">
-                <div className="text-lg sm:text-2xl font-serif font-bold text-[#f3e5ab]">
+              <div className="rounded-xl border border-outline bg-surface/80 px-3 py-2 sm:p-3.5">
+                <div className="text-lg sm:text-2xl font-serif font-bold text-accent-strong">
                   {items.length}
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8c8273]">
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted">
                   Bangunan
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#2c271e] bg-[#13110e]/80 px-3 py-2 sm:p-3.5">
-                <div className="text-lg sm:text-2xl font-serif font-bold text-[#5a94d6]">
+              <div className="rounded-xl border border-outline bg-surface/80 px-3 py-2 sm:p-3.5">
+                <div className="text-lg sm:text-2xl font-serif font-bold text-status-provincial">
                   {mappedCount}
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8c8273]">
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted">
                   Titik peta
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#2c271e] bg-[#13110e]/80 px-3 py-2 sm:p-3.5">
-                <div className="text-lg sm:text-2xl font-serif font-bold text-[#52b788]">
+              <div className="rounded-xl border border-outline bg-surface/80 px-3 py-2 sm:p-3.5">
+                <div className="text-lg sm:text-2xl font-serif font-bold text-status-city">
                   {statusLevelCount}
                 </div>
-                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-[#8c8273]">
+                <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wide text-ink-muted">
                   Kategori status
                 </div>
               </div>
@@ -249,42 +318,99 @@ export default function CatalogView({
           {/* Right Hero Interactive Arch Showcase — Clean Separation Between Arch & Text */}
           <div className="lg:col-span-5 flex flex-col items-center">
             {currentHeroItem && (
-              <button
-                type="button"
-                onClick={() => setExhibitionBuilding(currentHeroItem)}
-                className="lg:hidden w-full flex items-center gap-3 rounded-2xl border border-[#2e2920] bg-[#13110e]/95 p-3 text-left shadow-lg"
-              >
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl arch-frame">
-                  <ArchImage
-                    src={currentHeroItem.fotos?.[0]?.src}
-                    title={currentHeroItem.nama}
-                    no={currentHeroItem.no}
-                    status={currentHeroItem.status}
-                    didirikan={currentHeroItem.didirikan}
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-[#d4af37]">
-                    <span>Sorotan koleksi</span>
-                    <span className="text-[#8c8273]">· #{padNumber(currentHeroItem.no)}</span>
+              <div className="lg:hidden w-full space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => openMonumentExhibition(currentHeroItem)}
+                  className="w-full flex items-center gap-3 rounded-2xl border border-outline bg-surface/95 p-3 text-left shadow-lg"
+                >
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl arch-frame">
+                    <ArchImage
+                      src={currentHeroItem.fotos?.[0]?.src}
+                      title={currentHeroItem.nama}
+                      no={currentHeroItem.no}
+                      status={currentHeroItem.status}
+                      didirikan={currentHeroItem.didirikan}
+                      priority
+                    />
                   </div>
-                  <div className="truncate font-serif text-base font-bold text-[#f5f2eb]">
-                    {currentHeroItem.nama}
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-accent">
+                      <span>Sorotan koleksi</span>
+                      <span className="text-ink-muted">· #{padNumber(currentHeroItem.no)}</span>
+                    </div>
+                    <div className="truncate font-serif text-base font-bold text-ink">
+                      {currentHeroItem.nama}
+                    </div>
+                    <div className="mt-1 flex items-center gap-1 text-[11px] text-ink-secondary">
+                      <span>{currentHeroItem.didirikan || "Bangunan bersejarah"}</span>
+                      <ChevronRight className="h-3.5 w-3.5 text-accent" />
+                    </div>
+                    <div className="mt-1 flex min-w-0 items-center gap-1 text-[10px] text-ink-muted">
+                      <MapPin className="h-3 w-3 shrink-0 text-status-provincial" />
+                      <span className="truncate">{currentHeroItem.alamat}</span>
+                    </div>
                   </div>
-                  <div className="mt-1 flex items-center gap-1 text-[11px] text-[#b8ae9e]">
-                    <span>{currentHeroItem.didirikan || "Bangunan bersejarah"}</span>
-                    <ChevronRight className="h-3.5 w-3.5 text-[#d4af37]" />
+                </button>
+
+                {heroSpotlights.length > 1 && (
+                  <div className="flex items-center justify-between px-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroIdx((prev) =>
+                          prev === 0 ? heroSpotlights.length - 1 : prev - 1
+                        )
+                      }
+                      aria-label="Sorotan sebelumnya"
+                      className="p-1.5 rounded-lg border border-outline bg-surface text-ink-secondary hover:text-accent"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {heroSpotlights.map((item, idx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setHeroIdx(idx)}
+                          aria-label={`Tampilkan sorotan ${item.nama}`}
+                          aria-pressed={idx === heroIdx}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx === heroIdx ? "w-6 bg-accent" : "w-1.5 bg-outline-strong"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroIdx((prev) => (prev + 1) % heroSpotlights.length)
+                      }
+                      aria-label="Sorotan berikutnya"
+                      className="p-1.5 rounded-lg border border-outline bg-surface text-ink-secondary hover:text-accent"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
-                </div>
-              </button>
+                )}
+              </div>
             )}
 
             {currentHeroItem && (
               <div className="hidden lg:block w-full max-w-md space-y-3">
                 {/* 1. Pure Arch Image Container (No text at top corners!) */}
                 <div
-                  onClick={() => setExhibitionBuilding(currentHeroItem)}
-                  className="w-full aspect-[4/4.2] arch-frame gold-glow-animated cursor-pointer group"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Buka eksibisi ${currentHeroItem.nama}`}
+                  onClick={() => openMonumentExhibition(currentHeroItem)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      openMonumentExhibition(currentHeroItem);
+                    }
+                  }}
+                  className="w-full aspect-[4/4.2] arch-frame gold-glow-animated cursor-pointer group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                 >
                   <ArchImage
                     src={currentHeroItem.fotos?.[0]?.src}
@@ -292,24 +418,34 @@ export default function CatalogView({
                     no={currentHeroItem.no}
                     status={currentHeroItem.status}
                     didirikan={currentHeroItem.didirikan}
+                    priority
                   />
 
                   {/* Subtle bottom gradient only for plaque */}
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-overlay/80 to-transparent pointer-events-none" />
 
                   {/* Classic Bottom-Centered Gold Plaque (Never clipped by arch!) */}
-                  <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap px-4 py-1 rounded-full bg-[#d4af37] text-[#0b0a08] text-[10px] font-mono font-bold tracking-widest uppercase shadow-lg">
+                  <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap px-4 py-1 rounded-full bg-accent text-accent-contrast text-[10px] font-mono font-bold tracking-widest uppercase shadow-lg">
                     NO. {padNumber(currentHeroItem.no)} · {currentHeroItem.status}
                   </div>
                 </div>
 
                 {/* 2. Dedicated Info Card Below Arch (100% Unobstructed Text) */}
                 <div
-                  onClick={() => setExhibitionBuilding(currentHeroItem)}
-                  className="p-5 rounded-2xl border border-[#2e2920] bg-[#13110e]/95 hover:border-[#d4af37]/60 transition-all cursor-pointer space-y-2.5 shadow-xl"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openMonumentExhibition(currentHeroItem)}
+                  aria-label={`Baca kisah ${currentHeroItem.nama}`}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      openMonumentExhibition(currentHeroItem);
+                    }
+                  }}
+                  className="group w-full p-5 rounded-2xl border border-outline bg-surface/95 hover:border-accent/60 transition-all cursor-pointer space-y-2.5 shadow-xl text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                    <span className="text-[#d4af37] flex items-center gap-1.5 font-semibold">
+                    <span className="text-accent flex items-center gap-1.5 font-semibold">
                       <Calendar className="w-3.5 h-3.5" />
                       <span>{currentHeroItem.didirikan || "Abad Bersejarah"}</span>
                     </span>
@@ -322,37 +458,69 @@ export default function CatalogView({
                     </span>
                   </div>
 
-                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#f5f2eb] group-hover:text-[#f3e5ab]">
+                  <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-secondary">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-status-provincial" />
+                    <span className="truncate">{currentHeroItem.alamat}</span>
+                  </div>
+
+                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-ink group-hover:text-accent-strong">
                     {currentHeroItem.nama}
                   </h2>
 
-                  <p className="text-xs text-[#b8ae9e] line-clamp-2 leading-relaxed font-light">
+                  <p className="text-xs text-ink-secondary line-clamp-2 leading-relaxed font-light">
                     {currentHeroItem.narasi}
                   </p>
 
-                  <div className="pt-2 border-t border-[#242019] flex items-center justify-between text-xs font-mono text-[#f3e5ab]">
+                  <div className="pt-2 border-t border-outline flex items-center justify-between text-xs font-mono text-accent-strong">
                     <span className="flex items-center gap-1.5">
-                      <Eye className="w-3.5 h-3.5 text-[#d4af37]" />
-                      <span>Klik untuk Membuka Eksibisi</span>
+                      <Eye className="w-3.5 h-3.5 text-accent" />
+                      <span>Baca kisah &amp; lihat detail</span>
                     </span>
-                    <ChevronRight className="w-4 h-4 text-[#d4af37]" />
+                    <ChevronRight className="w-4 h-4 text-accent" />
                   </div>
                 </div>
 
-                {/* Carousel Selector Dots */}
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  {heroSpotlights.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      onClick={() => setHeroIdx(idx)}
-                      className={`h-2 rounded-full transition-all cursor-pointer ${
-                        idx === heroIdx
-                          ? "w-8 bg-[#d4af37]"
-                          : "w-2 bg-[#332d22] hover:bg-[#6e624c]"
-                      }`}
-                      title={item.nama}
-                    />
-                  ))}
+                {/* Carousel Selector Dots with Prev/Next */}
+                <div className="flex items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroIdx((prev) =>
+                        prev === 0 ? heroSpotlights.length - 1 : prev - 1
+                      )
+                    }
+                    aria-label="Sorotan sebelumnya"
+                    className="p-1.5 rounded-lg border border-outline bg-surface text-ink-secondary hover:text-accent hover:border-accent/50 transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="flex items-center gap-2">
+                    {heroSpotlights.map((item, idx) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setHeroIdx(idx)}
+                        aria-label={`Tampilkan sorotan ${item.nama}`}
+                        aria-pressed={idx === heroIdx}
+                        className={`h-2 rounded-full transition-all cursor-pointer ${
+                          idx === heroIdx
+                            ? "w-8 bg-accent"
+                            : "w-2 bg-surface-hover hover:bg-outline-strong"
+                        }`}
+                        title={item.nama}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroIdx((prev) => (prev + 1) % heroSpotlights.length)
+                    }
+                    aria-label="Sorotan berikutnya"
+                    className="p-1.5 rounded-lg border border-outline bg-surface text-ink-secondary hover:text-accent hover:border-accent/50 transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             )}
@@ -360,44 +528,232 @@ export default function CatalogView({
         </div>
       </section>
 
-      {/* ==================== 2. CURATED ARCH GALLERY ==================== */}
+      {/* ==================== 2. ARCHITECTURAL FRIEZE TICKER ==================== */}
+      <div className="w-full border-y border-outline bg-canvas/95 py-3 overflow-hidden">
+        <div className="animate-marquee flex items-center gap-8 text-xs font-mono text-ink-secondary">
+          {[...items.slice(0, 12), ...items.slice(0, 12)].map((b, i) => (
+            <button
+              key={`${b.id}-${i}`}
+              onClick={() => openMonumentExhibition(b)}
+              className="flex items-center gap-2.5 hover:text-accent-strong transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span className="text-accent">✦</span>
+              <span className="font-bold text-ink">#{padNumber(b.no)}</span>
+              <span>{b.nama.toUpperCase()}</span>
+              <span className="px-2 py-0.5 rounded bg-surface-raised border border-outline text-[10px] text-accent">
+                {b.didirikan || b.status}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* ==================== 3. KRONOLOGI LINTAS EMPAT ABAD ==================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-4 sm:pt-14 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <div className="text-xs font-mono uppercase tracking-widest text-accent flex items-center gap-1.5 mb-1">
+              <Clock className="w-3.5 h-3.5" />
+              <span>Kronologi Sejarah Arsitektur</span>
+            </div>
+            <h2 className={typography.styles.sectionTitle}>
+              Perjalanan Lintas Empat Abad
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-ink-secondary max-w-md font-light">
+            Dari konstruksi batu bata Barok abad ke-17 hingga langgam Art Deco tropis — pilih periode untuk menyaring koleksi di bawah.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {ERA_DOSSIERS.map((era) => {
+            const isSelected = activeEra === era.id;
+            const eraCount = eraCounts[era.id] || 0;
+            return (
+              <button
+                key={era.id}
+                type="button"
+                onClick={() => setActiveEra(era.id)}
+                aria-pressed={isSelected}
+                className={`p-4 rounded-2xl border text-left cursor-pointer transition-all duration-300 flex flex-col justify-between ${
+                  isSelected
+                    ? "bg-gradient-to-br from-surface-raised to-surface border-accent shadow-lg shadow-accent/15 -translate-y-0.5"
+                    : "bg-surface border-outline hover:border-outline-strong"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-accent mb-1">
+                    <span>{era.sub}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-accent/15 text-accent-strong font-bold">
+                      {eraCount}
+                    </span>
+                  </div>
+                  <h3 className="font-serif font-bold text-base text-ink mb-1.5">
+                    {era.label}
+                  </h3>
+                  <p className="text-[11px] text-ink-muted leading-relaxed line-clamp-3">
+                    {era.desc}
+                  </p>
+                </div>
+
+                <div className="pt-3 mt-3 border-t border-outline flex items-center justify-between text-[11px] font-mono text-accent-strong">
+                  <span>{isSelected ? "● Sedang dibaca" : "Baca periodisasi"}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-accent" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Detailed Periodization & Architectural Uniqueness Dossier */}
+        <article className="rounded-3xl border border-accent/35 bg-surface/95 p-5 sm:p-7 shadow-xl space-y-5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-outline pb-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-accent">
+                <span>{activeEraDossier.periodTag}</span>
+                <span className="text-ink-muted">·</span>
+                <span>{eraCounts[activeEraDossier.id] || 0} Monumen Tercatat</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-serif font-bold text-ink">
+                {activeEraDossier.label} — {activeEraDossier.sub}
+              </h3>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection("katalog-kurasi")}
+              className="self-start md:self-auto px-4 py-2 rounded-xl bg-accent text-accent-contrast text-xs font-bold hover:brightness-110 transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
+            >
+              <span>Lihat {eraCounts[activeEraDossier.id] || 0} Bangunan di Katalog</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {eraCounts.unknown > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-outline bg-surface-raised/70 px-4 py-2.5 text-[11px] text-ink-secondary">
+              <span>
+                Catatan Arsip: <strong className="text-ink">{items.length - eraCounts.unknown}</strong> situs telah terpetakan ke dalam 4 periode abad, sedangkan{" "}
+                <strong className="text-accent-strong">{eraCounts.unknown} situs</strong> belum memiliki catatan tahun/era arsitektur.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveEra("unknown");
+                  scrollToSection("katalog-kurasi");
+                }}
+                className="px-2.5 py-1 rounded-lg border border-outline bg-surface hover:border-accent text-accent-strong font-mono text-[10px] cursor-pointer transition-colors"
+              >
+                Tampilkan {eraCounts.unknown} Situs Belum Bertarikh →
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Historical Context & Unique Highlights */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-accent font-semibold">
+                  Konteks Sejarah & Periodisasi
+                </div>
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed font-light">
+                  {activeEraDossier.historicalContext}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl border border-accent/25 bg-accent/5 space-y-1">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-accent-strong font-bold">
+                  ✦ Keunikan & Catatan Penting
+                </div>
+                <p className="text-xs text-ink-secondary leading-relaxed">
+                  {activeEraDossier.uniqueNotes}
+                </p>
+              </div>
+            </div>
+
+            {/* Architectural Traits & Interactive Building Chips */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="space-y-2">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-accent font-semibold">
+                  Ciri Khas & Struktur Arsitektur
+                </div>
+                <ul className="space-y-2">
+                  {activeEraDossier.architecturalTraits.map((trait, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-ink-secondary leading-relaxed font-light"
+                    >
+                      <span className="mt-1 w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+                      <span>{trait}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {eraRepresentativeItems.length > 0 && (
+                <div className="pt-2 border-t border-outline space-y-2">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                    {activeEra === "all"
+                      ? "Contoh Monumen Lintas Abad (Klik untuk buka detail):"
+                      : `Bangunan Periode ${activeEraDossier.sub} (Klik untuk buka detail):`}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {eraRepresentativeItems.slice(0, 8).map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => openMonumentExhibition(b)}
+                        className="px-2.5 py-1 rounded-lg border border-outline bg-surface-raised hover:border-accent hover:text-accent-strong text-[11px] text-ink transition-colors cursor-pointer"
+                      >
+                        <span className="font-mono text-accent mr-1">#{padNumber(b.no)}</span>
+                        <span>{b.nama}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </article>
+      </section>
+
+      {/* ==================== 4. CURATED ARCH GALLERY ==================== */}
       <section
         id="katalog-kurasi"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-10 sm:pt-8 space-y-5 sm:space-y-7 scroll-mt-20"
       >
         <div className="flex items-end justify-between gap-3">
           <div>
-            <div className="mb-1 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-[#d4af37]">
+            <div className="mb-1 text-[10px] sm:text-xs font-mono uppercase tracking-widest text-accent">
               Katalog warisan
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f2eb]">
+            <h2 className={typography.styles.sectionTitle}>
               Jelajahi koleksi
             </h2>
           </div>
-          <div className="shrink-0 rounded-full border border-[#302b22] bg-[#12110e] px-3 py-1.5 text-[10px] sm:text-xs font-mono text-[#a89f91]">
-            <span className="font-bold text-[#f3e5ab]">{filteredItems.length}</span>
+          <div className="shrink-0 rounded-full border border-outline bg-surface px-3 py-1.5 text-[10px] sm:text-xs font-mono text-ink-secondary">
+            <span className="font-bold text-accent-strong">{filteredItems.length}</span>
             {" "}hasil
           </div>
         </div>
 
         {/* Search and filters appear before secondary editorial content */}
-        <div className="rounded-2xl border border-[#302b22] bg-[#12110e] p-3 sm:p-4 shadow-xl space-y-3">
+        <div className="rounded-2xl border border-outline bg-surface p-3 sm:p-4 shadow-xl space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8c8273]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted" />
             <input
               type="text"
               aria-label="Cari berdasarkan nama, lokasi, tahun, atau nomor SK"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama, lokasi, tahun, atau SK..."
-              className="w-full bg-[#181612] border border-[#2c271f] rounded-xl pl-10 pr-10 py-3 text-sm text-[#f5f2eb] placeholder-[#706759] focus:outline-none focus:border-[#d4af37]"
+              className="ui-field w-full rounded-xl pl-10 pr-10 py-3 text-sm focus:border-accent"
             />
             {search && (
               <button
                 type="button"
                 aria-label="Hapus pencarian"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#a89f91] hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-ink-secondary hover:text-ink"
               >
                 ✕
               </button>
@@ -415,22 +771,22 @@ export default function CatalogView({
                     onClick={() => setActiveStatus(st)}
                     className={`px-3.5 py-2 rounded-xl border whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 ${
                       isAct
-                        ? "bg-[#d4af37] border-[#d4af37] text-[#0b0a08] font-bold shadow-md shadow-[#d4af37]/20"
-                        : "bg-[#181612] border-[#28241d] text-[#d1c7b7] hover:border-[#453e31]"
+                        ? "bg-accent border-accent text-accent-contrast font-bold shadow-md shadow-accent/20"
+                        : "bg-surface border-outline text-ink-secondary hover:border-outline-strong"
                     }`}
                   >
                     {st !== "Semua" && (
                       <span
                         className="w-2 h-2 rounded-full"
                         style={{
-                          backgroundColor: isAct ? "#0b0a08" : getStatusColor(st),
+                          backgroundColor: isAct ? "var(--palette-canvas)" : getStatusColor(st),
                         }}
                       />
                     )}
                     <span>{st}</span>
                     <span
                       className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                        isAct ? "bg-black/20 text-[#0b0a08]" : "bg-[#221f19] text-[#a89f91]"
+                        isAct ? "bg-overlay/20 text-accent-contrast" : "bg-surface-raised text-ink-secondary"
                       }`}
                     >
                       {statusCounts[st] || 0}
@@ -442,42 +798,70 @@ export default function CatalogView({
               {activeEra !== "all" && (
                 <button
                   onClick={() => setActiveEra("all")}
-                  className="px-3 py-2 rounded-xl bg-[#d4af37]/20 border border-[#d4af37] text-[#f3e5ab] text-xs font-mono whitespace-nowrap cursor-pointer"
+                  className="px-3 py-2 rounded-xl bg-accent/20 border border-accent text-accent-strong text-xs font-mono whitespace-nowrap cursor-pointer"
                 >
-                  Abad ke-{activeEra} ✕
+                  {activeEra === "unknown"
+                    ? "Belum Bertarikh ✕"
+                    : `Abad ke-${activeEra} ✕`}
+                </button>
+              )}
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="px-3 py-2 rounded-xl border border-outline bg-surface-raised hover:border-accent text-ink-secondary hover:text-accent-strong text-xs font-mono whitespace-nowrap flex items-center gap-1 cursor-pointer"
+                  title="Atur ulang seluruh filter"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset</span>
                 </button>
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 bg-[#181612] border border-[#2c271f] rounded-xl px-2.5 py-2.5 text-xs text-[#d1c7b7]">
-              <ArrowUpDown className="w-3.5 h-3.5 text-[#d4af37]" />
-              <select
-                aria-label="Urutkan koleksi"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as "no" | "nama" | "tahun")}
-                className="max-w-[108px] bg-transparent text-[#f5f2eb] focus:outline-none cursor-pointer font-medium"
-              >
-                <option value="no" className="bg-[#181714]">Nomor</option>
-                <option value="tahun" className="bg-[#181714]">Tahun</option>
-                <option value="nama" className="bg-[#181714]">Nama</option>
-              </select>
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary">
+                <MapPin className="w-3.5 h-3.5 text-status-provincial shrink-0" />
+                <select
+                  aria-label="Saring berdasarkan wilayah atau kota"
+                  value={activeRegion}
+                  onChange={(e) => setActiveRegion(e.target.value)}
+                  className="max-w-[118px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium"
+                >
+                  {availableRegions.map((region) => (
+                    <option key={region} value={region} className="bg-surface">
+                      {region === "Semua" ? "Semua Kota" : region}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-1.5 bg-surface border border-outline rounded-xl px-2.5 py-2.5 text-xs text-ink-secondary">
+                <ArrowUpDown className="w-3.5 h-3.5 text-accent shrink-0" />
+                <select
+                  aria-label="Urutkan koleksi"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as "no" | "nama" | "tahun")}
+                  className="max-w-[96px] bg-transparent text-ink focus:outline-none cursor-pointer font-medium"
+                >
+                  <option value="no" className="bg-surface">Nomor</option>
+                  <option value="tahun" className="bg-surface">Tahun</option>
+                  <option value="nama" className="bg-surface">Nama</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Gallery Grid */}
         {filteredItems.length === 0 ? (
-          <div className="p-16 text-center border border-[#2c2822] rounded-3xl bg-[#12110e] space-y-4">
-            <p className="text-lg font-serif text-[#d1c7b7]">
+          <div className="p-16 text-center border border-outline rounded-3xl bg-surface space-y-4">
+            <p className="text-lg font-serif text-ink-secondary">
               Tidak ditemukan bangunan cagar budaya yang sesuai dengan filter Anda.
             </p>
             <button
-              onClick={() => {
-                setSearch("");
-                setActiveStatus("Semua");
-                setActiveEra("all");
-              }}
-              className="px-5 py-2.5 rounded-xl bg-[#d4af37] text-[#0b0a08] text-xs font-bold cursor-pointer"
+              onClick={resetAllFilters}
+              className="px-5 py-2.5 rounded-xl bg-accent text-accent-contrast text-xs font-bold cursor-pointer"
             >
               Tampilkan Kembali Seluruh {items.length} Monumen
             </button>
@@ -490,17 +874,17 @@ export default function CatalogView({
               return (
                 <div
                   key={b.id}
-                  onClick={() => setExhibitionBuilding(b)}
-                  className="group bg-[#12110e] border border-[#28241d] hover:border-[#d4af37]/80 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_20px_50px_rgba(212,175,55,0.12)] cursor-pointer"
+                  onClick={() => openMonumentExhibition(b)}
+                  className="group ui-card ui-card-raised hover:border-accent/80 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_20px_50px_var(--palette-accent-glow)] cursor-pointer"
                 >
                   <div>
                     {/* 1. Card Top Bar — Outside the Arch Frame so Badges are NEVER Clipped! */}
                     <div className="px-5 pt-4 pb-2 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-md bg-[#1d1a14] border border-[#d4af37]/40 text-xs font-mono text-[#f3e5ab] font-bold">
+                        <span className="px-2.5 py-0.5 rounded-md bg-surface-raised border border-accent/40 text-xs font-mono text-accent-strong font-bold">
                           #{padNumber(b.no)}
                         </span>
-                        <span className="text-[11px] font-mono text-[#d4af37] flex items-center gap-1">
+                        <span className="text-[11px] font-mono text-accent flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           <span>{b.didirikan || "Bersejarah"}</span>
                         </span>
@@ -517,7 +901,7 @@ export default function CatalogView({
 
                     {/* 2. Cathedral Arch Image Container — Pure Photo Inside */}
                     <div className="px-4 pt-1">
-                      <div className="relative w-full aspect-[16/11] arch-card-top bg-[#0b0a08] border border-[#2e2920] group-hover:border-[#d4af37]/60 overflow-hidden">
+                      <div className="relative w-full aspect-[16/11] arch-card-top bg-canvas border border-outline group-hover:border-accent/60 overflow-hidden">
                         <ArchImage
                           src={photoSrc}
                           title={b.nama}
@@ -530,22 +914,22 @@ export default function CatalogView({
 
                     {/* 3. Card Body Text — Clean & Unobstructed */}
                     <div className="p-5 pt-4 space-y-2.5">
-                      <h3 className="font-serif text-lg sm:text-xl font-bold text-[#f5f2eb] group-hover:text-[#f3e5ab] transition-colors line-clamp-1">
+                      <h3 className={`${typography.styles.cardTitle} group-hover:text-accent-strong transition-colors line-clamp-1`}>
                         {b.nama}
                       </h3>
 
-                      <p className="text-xs text-[#b0a695] line-clamp-2 leading-relaxed font-light">
+                      <p className="text-xs text-ink-secondary line-clamp-2 leading-relaxed font-light">
                         {b.narasi ||
                           `Bangunan cagar budaya berstatus ${b.status} yang berlokasi di ${b.alamat}.`}
                       </p>
 
-                      <div className="pt-2 space-y-1.5 text-[11px] text-[#8c8273] border-t border-[#1e1b16]">
+                      <div className="pt-2 space-y-1.5 text-[11px] text-ink-muted border-t border-outline">
                         <div className="flex items-center gap-1.5 truncate">
-                          <FileText className="w-3.5 h-3.5 text-[#52b788] flex-shrink-0" />
+                          <FileText className="w-3.5 h-3.5 text-status-city flex-shrink-0" />
                           <span className="truncate">{b.sk || "SK Terdaftar"}</span>
                         </div>
                         <div className="flex items-center gap-1.5 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-[#5a94d6] flex-shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-status-provincial flex-shrink-0" />
                           <span className="truncate">{b.alamat || "Indonesia"}</span>
                         </div>
                       </div>
@@ -553,8 +937,8 @@ export default function CatalogView({
                   </div>
 
                   {/* Card Footer Actions */}
-                  <div className="px-5 pb-4 pt-2.5 flex items-center justify-between gap-2 border-t border-[#1c1914]">
-                    <span className="text-xs font-mono text-[#d4af37] group-hover:text-[#f3e5ab] flex items-center gap-1.5 font-semibold">
+                  <div className="px-5 pb-4 pt-2.5 flex items-center justify-between gap-2 border-t border-outline">
+                    <span className="text-xs font-mono text-accent group-hover:text-accent-strong flex items-center gap-1.5 font-semibold">
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Buka Eksibisi Detail</span>
                     </span>
@@ -565,7 +949,7 @@ export default function CatalogView({
                     >
                       <button
                         onClick={() => onOpenDeckAt(b.no)}
-                        className="px-2.5 py-1 rounded-lg bg-[#1d1a14] hover:bg-[#d4af37] text-[#d1c7b7] hover:text-[#0b0a08] border border-[#2e2920] text-[10px] font-mono transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-surface-raised hover:bg-accent text-ink-secondary hover:text-accent-contrast border border-outline text-[10px] font-mono transition-colors cursor-pointer"
                         title="Tampilkan dalam Mode Slide Presentasi"
                       >
                         Slide
@@ -576,7 +960,7 @@ export default function CatalogView({
                             setFocusedMapId(b.id);
                             scrollToSection("peta-nusantara");
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-[#1d1a14] hover:bg-[#5a94d6] text-[#d1c7b7] hover:text-[#0b0a08] border border-[#2e2920] text-[10px] font-mono transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-surface-raised hover:bg-status-provincial text-ink-secondary hover:text-accent-contrast border border-outline text-[10px] font-mono transition-colors cursor-pointer"
                           title="Sorot Titik di Peta Nusantara"
                         >
                           Peta
@@ -591,97 +975,22 @@ export default function CatalogView({
         )}
       </section>
 
-      {/* ==================== 3. SECONDARY EDITORIAL CONTENT ==================== */}
-      <div className="w-full border-y border-[#26221b] bg-[#100e0b]/95 py-3 overflow-hidden">
-        <div className="animate-marquee flex items-center gap-8 text-xs font-mono text-[#a89f91]">
-          {[...items.slice(0, 12), ...items.slice(0, 12)].map((b, i) => (
-            <button
-              key={`${b.id}-${i}`}
-              onClick={() => setExhibitionBuilding(b)}
-              className="flex items-center gap-2.5 hover:text-[#f3e5ab] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <span className="text-[#d4af37]">✦</span>
-              <span className="font-bold text-[#f5f2eb]">#{padNumber(b.no)}</span>
-              <span>{b.nama.toUpperCase()}</span>
-              <span className="px-2 py-0.5 rounded bg-[#1d1a14] border border-[#2e2920] text-[10px] text-[#d4af37]">
-                {b.didirikan || b.status}
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6 sm:pt-14 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="text-xs font-mono uppercase tracking-widest text-[#d4af37] flex items-center gap-1.5 mb-1">
-              <Clock className="w-3.5 h-3.5" />
-              <span>Kronologi Sejarah Arsitektur</span>
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#f5f2eb]">
-              Perjalanan Lintas Empat Abad
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-[#a89f91] max-w-md font-light">
-            Pilih periode abad untuk menyaring bangunan berdasarkan masa berdirinya.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {ERA_TABS.map((era) => {
-            const isSelected = activeEra === era.id;
-            return (
-              <div
-                key={era.id}
-                onClick={() => {
-                  setActiveEra(era.id);
-                  scrollToSection("katalog-kurasi");
-                }}
-                className={`p-4 rounded-2xl border cursor-pointer transition-all duration-300 flex flex-col justify-between ${
-                  isSelected
-                    ? "bg-gradient-to-br from-[#241f15] to-[#16130d] border-[#d4af37] shadow-lg shadow-[#d4af37]/15 -translate-y-0.5"
-                    : "bg-[#12110e] border-[#26221b] hover:border-[#453d30]"
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#d4af37] mb-1">
-                    <span>{era.sub}</span>
-                    {isSelected && <span>● Aktif</span>}
-                  </div>
-                  <h3 className="font-serif font-bold text-base text-[#f5f2eb] mb-1.5">
-                    {era.label}
-                  </h3>
-                  <p className="text-[11px] text-[#9c9283] leading-relaxed line-clamp-3">
-                    {era.desc}
-                  </p>
-                </div>
-
-                <div className="pt-3 mt-3 border-t border-[#242019] flex items-center justify-between text-[11px] font-mono text-[#f3e5ab]">
-                  <span>Filter Periode</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#d4af37]" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ==================== 4. INTERACTIVE NUSANTARA MAP SECTION ==================== */}
+      {/* ==================== 5. INTERACTIVE NUSANTARA MAP SECTION ==================== */}
       <section
         id="peta-nusantara"
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-5 sm:space-y-6 scroll-mt-20"
       >
-        <div className="p-4 sm:p-8 rounded-3xl border border-[#2e2920] bg-[#12110e]/90 shadow-2xl space-y-5 sm:space-y-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 border-b border-[#242019] pb-4 sm:pb-5">
+        <div className="p-4 sm:p-8 rounded-3xl border border-outline bg-surface/90 shadow-2xl space-y-5 sm:space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 border-b border-outline pb-4 sm:pb-5">
             <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-[#5a94d6] flex items-center gap-1.5 mb-1">
+              <div className="text-xs font-mono uppercase tracking-widest text-status-provincial flex items-center gap-1.5 mb-1">
                 <Compass className="w-3.5 h-3.5" />
                 <span>Kartografi Interaktif Nusantara</span>
               </div>
-              <h2 className="text-xl sm:text-4xl font-serif font-bold text-[#f5f2eb]">
+              <h2 className={typography.styles.sectionTitle}>
                 Jelajahi peta sebaran
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-[#a89f91]">
+              <p className="mt-1 text-xs sm:text-sm text-ink-secondary">
                 {mappedCount} titik terpetakan dari {items.length} koleksi.
               </p>
             </div>
@@ -692,13 +1001,13 @@ export default function CatalogView({
                 (st) => (
                   <span
                     key={st}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#181612] border border-[#2c271f]"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-outline"
                   >
                     <span
                       className="w-2.5 h-2.5 rounded-full"
                       style={{ backgroundColor: getStatusColor(st) }}
                     />
-                    <span className="text-[#d1c7b7]">{st}</span>
+                    <span className="text-ink-secondary">{st}</span>
                   </span>
                 )
               )}
@@ -711,11 +1020,11 @@ export default function CatalogView({
             height="clamp(360px, 62dvh, 540px)"
             onSelectBuilding={(id) => {
               const found = items.find((b) => b.id === id);
-              if (found) setExhibitionBuilding(found);
+              if (found) openMonumentExhibition(found);
             }}
           />
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] sm:text-xs font-mono text-[#8c8273]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] sm:text-xs font-mono text-ink-muted">
             <span>
               ✦ PILIH PIN UNTUK MEMBUKA DETAIL BANGUNAN
             </span>
@@ -727,34 +1036,34 @@ export default function CatalogView({
       </section>
 
       {/* ==================== 6. LUXURY EDITORIAL FOOTER ==================== */}
-      <footer className="border-t border-[#242019] bg-[#0a0907] py-12 px-4 sm:px-6 lg:px-8 mt-8">
+      <footer className="border-t border-outline bg-canvas py-12 px-4 sm:px-6 lg:px-8 mt-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center text-[#f3e5ab]">
-                <Award className="w-4 h-4 text-[#d4af37]" />
+              <div className="w-7 h-7 rounded-lg bg-accent/15 border border-accent/40 flex items-center justify-center text-accent-strong">
+                <Award className="w-4 h-4 text-accent" />
               </div>
-              <span className="font-serif font-bold text-base tracking-wider text-[#f5f2eb]">
+              <span className="font-serif font-bold text-base tracking-wider text-ink">
                 CAGAR BUDAYA · GPIB
               </span>
             </div>
-            <p className="text-xs text-[#8c8273] max-w-md">
+            <p className="text-xs text-ink-muted max-w-md">
               Pelestarian dan inventarisasi resmi gedung gereja bersejarah Gereja
               Protestan di Indonesia bagian Barat sebagai warisan budaya bangsa.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#a89f91]">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-secondary">
             <button
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="hover:text-[#f3e5ab] cursor-pointer"
+              className="hover:text-accent-strong cursor-pointer"
             >
               ↑ Kembali ke Atas
             </button>
             <span>•</span>
             <button
               onClick={() => onOpenDeckAt(1)}
-              className="hover:text-[#f3e5ab] cursor-pointer"
+              className="hover:text-accent-strong cursor-pointer"
             >
               Mode Slide Deck
             </button>
@@ -766,8 +1075,8 @@ export default function CatalogView({
       <BuildingExhibitionModal
         building={exhibitionBuilding}
         allBuildings={items}
-        onClose={() => setExhibitionBuilding(null)}
-        onSelectBuilding={(b) => setExhibitionBuilding(b)}
+        onClose={() => openMonumentExhibition(null)}
+        onSelectBuilding={(b) => openMonumentExhibition(b)}
         onFocusOnMap={(id) => {
           setFocusedMapId(id);
           scrollToSection("peta-nusantara");

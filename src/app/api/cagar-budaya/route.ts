@@ -1,151 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { getSupabaseAdmin, requireAdmin } from "@/lib/supabase/server";
 import {
-  getSupabaseAdmin,
-  ensureMediaBucket,
-  MEDIA_BUCKET,
-  CLOUD_DB_PATH,
-  requireAdmin,
-} from "@/lib/supabase/server";
+  getServerBangunanList,
+  readCloudStorageDB,
+  writeCloudStorageDB,
+} from "@/lib/supabase/cagar-budaya-server";
 import { INITIAL_CAGAR_BUDAYA } from "@/data/initialData";
-import { CagarBudayaItem, FotoBangunan } from "@/lib/types";
+import { CagarBudayaItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-function mergeWithFallbackPhotos(items: CagarBudayaItem[]): CagarBudayaItem[] {
-  return items.map((item) => {
-    const fallback = INITIAL_CAGAR_BUDAYA.find(
-      (f) => f.id === item.id || f.no === item.no
-    );
-    const validFotos = (item.fotos || []).filter(
-      (f) => f.src && !f.src.includes("upload.wikimedia.org")
-    );
-    return {
-      ...fallback,
-      ...item,
-      fotos: validFotos.length > 0 ? validFotos : fallback?.fotos || [],
-    };
-  });
-}
-
-async function readCloudStorageDB(): Promise<CagarBudayaItem[] | null> {
-  const supabase = await ensureMediaBucket();
-  if (!supabase) return null;
-
-  try {
-    const { data, error } = await supabase.storage
-      .from(MEDIA_BUCKET)
-      .download(CLOUD_DB_PATH);
-
-    if (error || !data) return null;
-
-    const text = await data.text();
-    const parsed = JSON.parse(text);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return mergeWithFallbackPhotos(parsed);
-    }
-  } catch {
-    // Ignore if file doesn't exist yet
-  }
-  return null;
-}
-
-async function writeCloudStorageDB(items: CagarBudayaItem[]): Promise<boolean> {
-  const supabase = await ensureMediaBucket();
-  if (!supabase) return false;
-
-  try {
-    const sorted = [...items].sort((a, b) => a.no - b.no);
-    const jsonBuffer = Buffer.from(JSON.stringify(sorted, null, 2), "utf-8");
-
-    const { error } = await supabase.storage
-      .from(MEDIA_BUCKET)
-      .upload(CLOUD_DB_PATH, jsonBuffer, {
-        contentType: "application/json",
-        cacheControl: "0",
-        upsert: true,
-      });
-
-    return !error;
-  } catch (err) {
-    console.error("writeCloudStorageDB error:", err);
-    return false;
-  }
-}
-
 export async function GET() {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return NextResponse.json({
-      source: "initial",
-      items: INITIAL_CAGAR_BUDAYA,
-    });
-  }
-
-  // 1. Try reading from PostgreSQL tables first
-  try {
-    const { data: bData, error: bError } = await supabase
-      .from("bangunan_cagar_budaya")
-      .select("*")
-      .order("no", { ascending: true });
-
-    if (!bError && bData && bData.length > 0) {
-      const { data: fData } = await supabase
-        .from("bangunan_fotos")
-        .select("*")
-        .order("urutan", { ascending: true });
-
-      const fotosMap: Record<string, FotoBangunan[]> = {};
-      (fData || []).forEach((f) => {
-        if (!fotosMap[f.bangunan_id]) fotosMap[f.bangunan_id] = [];
-        fotosMap[f.bangunan_id].push({
-          id: f.id,
-          src: f.src,
-          cap: f.cap || "",
-          isMain: f.is_main || false,
-        });
-      });
-
-      const items = mergeWithFallbackPhotos(
-        bData.map((b) => ({
-          id: b.id,
-          no: b.no,
-          nama: b.nama,
-          didirikan: b.didirikan || "",
-          tahunDidirikan: b.tahun_didirikan,
-          status: b.status,
-          sk: b.sk || "",
-          tglSK: b.tgl_sk || "",
-          ket: b.ket || "",
-          alamat: b.alamat || "",
-          narasi: b.narasi || "",
-          lat: b.lat,
-          lng: b.lng,
-          fotos: fotosMap[b.id] || [],
-          mainIdx: b.main_idx || 0,
-          fit: (b.fit as "contain" | "cover") || "cover",
-          createdAt: b.created_at,
-          updatedAt: b.updated_at,
-        }))
-      );
-
-      return NextResponse.json({ source: "postgres", items });
-    }
-  } catch {
-    // Fall through to Supabase Cloud Storage DB
-  }
-
-  // 2. Read from Supabase Cloud Storage JSON DB
-  const cloudItems = await readCloudStorageDB();
-  if (cloudItems && cloudItems.length > 0) {
-    return NextResponse.json({ source: "supabase-storage", items: cloudItems });
-  }
-
-  // 3. First time initialization: Seed INITIAL_CAGAR_BUDAYA into Supabase Cloud Storage
-  await writeCloudStorageDB(INITIAL_CAGAR_BUDAYA);
-  return NextResponse.json({
-    source: "supabase-storage-seeded",
-    items: INITIAL_CAGAR_BUDAYA,
-  });
+  const result = await getServerBangunanList();
+  return NextResponse.json(result);
 }
 
 export async function POST(req: NextRequest) {
@@ -174,6 +42,7 @@ export async function POST(req: NextRequest) {
           nama: item.nama,
           didirikan: item.didirikan,
           tahun_didirikan: item.tahunDidirikan,
+          era_arsitektur: item.eraArsitektur || null,
           status: item.status,
           sk: item.sk,
           tgl_sk: item.tglSK,
@@ -225,6 +94,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    revalidatePath("/");
+
     return NextResponse.json({
       success: true,
       storage: savedToPostgres ? "postgres+storage" : "supabase-storage",
@@ -257,6 +128,7 @@ export async function DELETE(req: NextRequest) {
     const currentList = (await readCloudStorageDB()) || [...INITIAL_CAGAR_BUDAYA];
     const filtered = currentList.filter((b) => b.id !== id);
     await writeCloudStorageDB(filtered);
+    revalidatePath("/");
 
     return NextResponse.json({ success: true });
   } catch (err: unknown) {
@@ -302,6 +174,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const storageSeeded = await writeCloudStorageDB(INITIAL_CAGAR_BUDAYA);
+    revalidatePath("/");
 
     return NextResponse.json({
       success: postgresSeeded || storageSeeded,

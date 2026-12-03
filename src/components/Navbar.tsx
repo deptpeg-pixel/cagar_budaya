@@ -2,19 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { 
-  Compass, 
-  Printer, 
-  Maximize2, 
-  ShieldCheck, 
-  Sparkles, 
+import {
+  Maximize2,
+  Minimize2,
+  ShieldCheck,
   Layers,
   MapPin,
-  BarChart3,
   BookOpen,
+  Compass,
   Download,
   MoreHorizontal,
-  X
+  X,
 } from "lucide-react";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
@@ -61,6 +59,8 @@ interface NavbarProps {
   onViewModeChange: (mode: "deck" | "grid") => void;
   onJumpToSlide?: (slideKind: "cover" | "ledger" | "map" | "stats" | number) => void;
   onOpenOverview?: () => void;
+  currentSlideIndex: number;
+  itemCount: number;
 }
 
 export function Navbar({
@@ -68,6 +68,8 @@ export function Navbar({
   onViewModeChange,
   onJumpToSlide,
   onOpenOverview,
+  currentSlideIndex,
+  itemCount,
 }: NavbarProps) {
   const [activeMobileDestination, setActiveMobileDestination] =
     useState<MobileDestination>("catalog");
@@ -77,6 +79,9 @@ export function Navbar({
   const [appInstalled, setAppInstalled] = useState(false);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
   const [installError, setInstallError] = useState("");
+  const [fullscreenSupported, setFullscreenSupported] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [actionError, setActionError] = useState("");
   const pendingMobileSectionRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -96,11 +101,17 @@ export function Navbar({
       setInstallPrompt(null);
       setInstallHelpOpen(false);
     };
+    const syncFullscreenState = () => {
+      setFullscreenSupported(document.fullscreenEnabled);
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
 
     syncInstalledState();
+    syncFullscreenState();
     displayMode.addEventListener("change", syncInstalledState);
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
+    document.addEventListener("fullscreenchange", syncFullscreenState);
 
     return () => {
       displayMode.removeEventListener("change", syncInstalledState);
@@ -109,6 +120,7 @@ export function Navbar({
         handleBeforeInstallPrompt
       );
       window.removeEventListener("appinstalled", handleAppInstalled);
+      document.removeEventListener("fullscreenchange", syncFullscreenState);
     };
   }, []);
 
@@ -180,10 +192,6 @@ export function Navbar({
     onViewModeChange("deck");
   };
 
-  const handlePrint = () => {
-    window.print();
-  };
-
   const handleInstallApp = async () => {
     setMobileMenuOpen(false);
     setInstallError("");
@@ -207,175 +215,209 @@ export function Navbar({
     }
   };
 
-  const handleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
+  const handleFullscreen = async () => {
+    setActionError("");
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      console.error("Unable to toggle fullscreen mode:", error);
+      setActionError("Mode layar penuh tidak dapat digunakan di browser ini.");
     }
   };
 
   return (
     <>
-    <header className="sticky top-0 z-40 w-full border-b border-[#28241d] bg-[#0c0b09]/85 backdrop-blur-xl px-4 py-3 transition-colors duration-200">
+    <header className="public-header sticky top-0 z-40 w-full border-b border-outline bg-canvas/85 px-4 py-2 backdrop-blur-xl transition-colors duration-200">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        {/* Brand */}
-        <Link 
-          href="/" 
-          onClick={() => {
-            setActiveMobileDestination("catalog");
-            setMobileMenuOpen(false);
-            onViewModeChange("grid");
-          }}
-          className="flex min-w-0 items-center gap-2 sm:gap-3 group cursor-pointer"
-        >
-          <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl overflow-hidden border border-[#d4af37]/40 group-hover:border-[#d4af37] shadow-md shadow-[#d4af37]/10 transition-all flex items-center justify-center bg-[#14120e]">
-            <img 
-              src="/favicon.png" 
-              alt="Logo Cagar Budaya GPIB" 
-              className="w-full h-full object-cover" 
-            />
-          </div>
-          <div className="min-w-0">
-            <div className="font-serif text-xs sm:text-base tracking-wide sm:tracking-wider font-bold text-[#f5f2eb] group-hover:text-[#f3e5ab] transition-colors whitespace-nowrap">
-              CAGAR BUDAYA · GPIB
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Brand */}
+          <Link
+            href="/"
+            onClick={() => {
+              setActiveMobileDestination("catalog");
+              setMobileMenuOpen(false);
+              onViewModeChange("grid");
+            }}
+            className="flex shrink-0 items-center gap-2 sm:gap-3 group cursor-pointer"
+          >
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl overflow-hidden border border-accent/40 group-hover:border-accent shadow-md shadow-accent/10 transition-all flex items-center justify-center bg-surface">
+              <img
+                src="/favicon.png"
+                alt="Logo Cagar Budaya GPIB"
+                className="w-full h-full object-cover"
+              />
             </div>
-            <div className="hidden sm:block text-[9px] font-mono uppercase tracking-widest text-[#9c9283] -mt-0.5">
-              Arsip & Eksibisi Warisan Sejarah
+            <div className="shrink-0">
+              <div className="font-serif text-xs sm:text-base tracking-wide sm:tracking-wider font-bold text-ink group-hover:text-accent-strong transition-colors whitespace-nowrap">
+                CAGAR BUDAYA · GPIB
+              </div>
+              <div className="hidden xl:block text-[9px] font-mono uppercase tracking-widest text-ink-muted -mt-0.5">
+                Arsip & Eksibisi Warisan Sejarah
+              </div>
             </div>
-          </div>
-        </Link>
+          </Link>
+        </div>
 
-        {/* Navigation Quick Links */}
-        <nav className="hidden xl:flex items-center gap-1.5 text-xs text-[#d1c7b7]">
-          {onJumpToSlide && (
-            <>
-              <button
-                onClick={() => onJumpToSlide("ledger")}
-                className="px-3 py-1.5 rounded-lg hover:bg-[#221f19] hover:text-[#f3e5ab] flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Buka Tabel Daftar Isi"
-              >
-                <BookOpen className="w-3.5 h-3.5 text-[#d4af37]" />
-                <span>Daftar Isi</span>
-              </button>
-              <button
-                onClick={() => onJumpToSlide("map")}
-                className="px-3 py-1.5 rounded-lg hover:bg-[#221f19] hover:text-[#f3e5ab] flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Buka Peta Sebaran"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#5a94d6]" />
-                <span>Peta Nusantara</span>
-              </button>
-              <button
-                onClick={() => onJumpToSlide("stats")}
-                className="px-3 py-1.5 rounded-lg hover:bg-[#221f19] hover:text-[#f3e5ab] flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Buka Rekapitulasi Status"
-              >
-                <BarChart3 className="w-3.5 h-3.5 text-[#52b788]" />
-                <span>Rekapitulasi</span>
-              </button>
-            </>
-          )}
-
-          {onOpenOverview && (
+        {/* Primary View Switcher */}
+        <nav className="hidden md:flex items-center" aria-label="Navigasi publik">
+          <div className="flex items-center gap-1 rounded-xl border border-outline bg-surface p-1">
             <button
-              onClick={onOpenOverview}
-              className="px-3 py-1.5 rounded-lg hover:bg-[#221f19] hover:text-[#f3e5ab] flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Ringkasan Cepat 35 Monumen"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#d97736]" />
-              <span>Indeks Cepat</span>
-            </button>
-          )}
-        </nav>
-
-        {/* View Mode Switcher & Tools */}
-        <div className="hidden md:flex items-center gap-2">
-          {/* Mode Switcher */}
-          <div className="flex items-center bg-[#181612] border border-[#2c271f] rounded-xl p-1">
-            <button
-              onClick={() => {
-                setActiveMobileDestination("catalog");
-                onViewModeChange("grid");
-              }}
-              className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
-                viewMode === "grid"
-                  ? "bg-gradient-to-r from-[#d4af37] to-[#b89225] text-[#0b0a08] shadow-sm font-bold"
-                  : "text-[#a89f91] hover:text-[#f5f2eb]"
+              onClick={navigateToCatalog}
+              aria-pressed={viewMode === "grid" && activeMobileDestination === "catalog"}
+              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
+                viewMode === "grid" && activeMobileDestination === "catalog"
+                  ? "bg-accent/15 text-accent font-bold"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
               }`}
-              title="Tampilan Eksibisi Digital Interaktif"
+              title="Jelajahi koleksi cagar budaya"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Eksibisi</span>
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+              Koleksi
             </button>
             <button
-              onClick={() => {
-                setActiveMobileDestination("slide");
-                onViewModeChange("deck");
-              }}
-              className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
+              onClick={navigateToMap}
+              aria-pressed={viewMode === "grid" && activeMobileDestination === "map"}
+              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
+                viewMode === "grid" && activeMobileDestination === "map"
+                  ? "bg-accent/15 text-accent font-bold"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
+              }`}
+              title="Lihat peta sebaran"
+            >
+              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+              Peta
+            </button>
+            <button
+              onClick={navigateToSlides}
+              aria-pressed={viewMode === "deck"}
+              className={`min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium transition-all cursor-pointer ${
                 viewMode === "deck"
-                  ? "bg-gradient-to-r from-[#d4af37] to-[#b89225] text-[#0b0a08] shadow-sm font-bold"
-                  : "text-[#a89f91] hover:text-[#f5f2eb]"
+                  ? "bg-accent/15 text-accent font-bold"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
               }`}
-              title="Tampilan Slide Presentasi Klasik"
+              title="Tampilan presentasi sejarah"
             >
-              <Layers className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Slide Deck</span>
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+              Presentasi
             </button>
-          </div>
-
-          {/* Quick Actions */}
-          <div className="flex items-center gap-1.5">
-            <ThemeSwitcher />
-
-            {!appInstalled && (
+            {onOpenOverview && (
               <button
                 type="button"
-                onClick={() => void handleInstallApp()}
-                className="hidden md:flex items-center gap-1.5 rounded-lg border border-[#d4af37]/50 bg-[#d4af37]/10 px-2 py-2 text-xs font-semibold text-[#f3e5ab] transition-colors hover:bg-[#d4af37]/25"
-                aria-label="Instal aplikasi Cagar Budaya GPIB"
-                title="Instal aplikasi"
+                onClick={onOpenOverview}
+                className="min-h-10 rounded-lg px-3 text-xs flex items-center gap-1.5 font-medium text-ink-secondary hover:bg-surface-raised hover:text-ink transition-all cursor-pointer"
+                title="Ringkasan indeks cepat seluruh monumen"
               >
-                <Download className="h-4 w-4 text-[#d4af37]" />
-                <span className="hidden xl:inline">Instal</span>
+                <Compass className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                Indeks
               </button>
             )}
-
-            <button
-              onClick={handlePrint}
-              className="hidden sm:flex p-2 rounded-lg border border-[#2c271f] bg-[#161410] text-[#d1c7b7] hover:text-[#f3e5ab] hover:border-[#d4af37]/50 transition-colors cursor-pointer"
-              title="Cetak Dokumen atau Simpan PDF"
-            >
-              <Printer className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={handleFullscreen}
-              className="hidden sm:flex p-2 rounded-lg border border-[#2c271f] bg-[#161410] text-[#d1c7b7] hover:text-[#f3e5ab] hover:border-[#d4af37]/50 transition-colors cursor-pointer"
-              title="Layar Penuh"
-            >
-              <Maximize2 className="w-4 h-4" />
-            </button>
-
-            {/* Admin Access Button */}
-            <Link
-              href="/admin"
-              className="px-3 py-1.5 text-xs rounded-xl border border-[#d4af37]/50 bg-[#d4af37]/10 hover:bg-[#d4af37]/25 text-[#f3e5ab] flex items-center gap-1.5 font-semibold transition-colors ml-1"
-              title="Masuk ke Panel Kelola Admin"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#d4af37]" />
-              <span>Admin</span>
-            </Link>
           </div>
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <ThemeSwitcher />
+          {!appInstalled && (
+            <button
+              type="button"
+              onClick={() => void handleInstallApp()}
+              aria-label="Instal aplikasi"
+              title="Instal aplikasi"
+              className="ui-icon-button-quiet min-h-10 min-w-10"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+          {fullscreenSupported && (
+            <button
+              type="button"
+              onClick={() => void handleFullscreen()}
+              aria-label={
+                isFullscreen
+                  ? "Keluar dari layar penuh"
+                  : "Masuk ke layar penuh"
+              }
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? "Keluar dari layar penuh" : "Layar penuh"}
+              className="ui-icon-button-quiet min-h-10 min-w-10"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+          <Link
+            href="/admin"
+            className="hidden md:inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-accent/40 bg-accent/10 px-3 text-xs font-semibold text-accent-strong hover:bg-accent/20 hover:border-accent transition-colors"
+            title="Masuk ke Panel Kelola Admin"
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <span>Admin</span>
+          </Link>
         </div>
       </div>
 
     </header>
 
+      {viewMode === "deck" && onJumpToSlide && (
+        <nav
+          aria-label="Navigasi presentasi"
+          className="presentation-quick-nav sticky z-30 hidden border-b border-outline bg-canvas/95 backdrop-blur-md md:block"
+        >
+          <div className="mx-auto flex min-h-12 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+            <span className="mr-2 hidden text-[10px] font-mono uppercase tracking-widest text-ink-muted lg:block">
+              Navigasi presentasi
+            </span>
+            <button
+              type="button"
+              onClick={() => onJumpToSlide("ledger")}
+              aria-current={currentSlideIndex === 1 ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 text-xs transition-colors ${
+                currentSlideIndex === 1
+                  ? "bg-accent/15 font-semibold text-accent"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
+              }`}
+            >
+              Daftar isi
+            </button>
+            <button
+              type="button"
+              onClick={() => onJumpToSlide("map")}
+              aria-current={currentSlideIndex === 2 ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 text-xs transition-colors ${
+                currentSlideIndex === 2
+                  ? "bg-accent/15 font-semibold text-accent"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
+              }`}
+            >
+              Peta
+            </button>
+            <button
+              type="button"
+              onClick={() => onJumpToSlide("stats")}
+              aria-current={
+                currentSlideIndex === itemCount + 3 ? "page" : undefined
+              }
+              className={`rounded-lg px-3 py-2 text-xs transition-colors ${
+                currentSlideIndex === itemCount + 3
+                  ? "bg-accent/15 font-semibold text-accent"
+                  : "text-ink-secondary hover:bg-surface-raised hover:text-ink"
+              }`}
+            >
+              Rekapitulasi
+            </button>
+          </div>
+        </nav>
+      )}
+
       <nav
         aria-label="Navigasi utama"
-        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-[var(--card-border)] bg-[var(--card)]/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-outline bg-surface/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <button
           type="button"
@@ -385,10 +427,10 @@ export function Navbar({
               : undefined
           }
           onClick={navigateToCatalog}
-          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
             viewMode === "grid" && activeMobileDestination === "catalog"
-              ? "text-[var(--gold)]"
-              : "text-[var(--text-secondary)]"
+              ? "text-accent"
+              : "text-ink-secondary"
           }`}
         >
           <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -402,10 +444,10 @@ export function Navbar({
               : undefined
           }
           onClick={navigateToMap}
-          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
             viewMode === "grid" && activeMobileDestination === "map"
-              ? "text-[var(--gold)]"
-              : "text-[var(--text-secondary)]"
+              ? "text-accent"
+              : "text-ink-secondary"
           }`}
         >
           <MapPin className="h-5 w-5" aria-hidden="true" />
@@ -415,14 +457,14 @@ export function Navbar({
           type="button"
           aria-current={viewMode === "deck" ? "page" : undefined}
           onClick={navigateToSlides}
-          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
             viewMode === "deck"
-              ? "text-[var(--gold)]"
-              : "text-[var(--text-secondary)]"
+              ? "text-accent"
+              : "text-ink-secondary"
           }`}
         >
           <Layers className="h-5 w-5" aria-hidden="true" />
-          <span>Slide</span>
+          <span>Presentasi</span>
         </button>
         <button
           type="button"
@@ -432,10 +474,10 @@ export function Navbar({
           onClick={() => {
             setMobileMenuOpen((open) => !open);
           }}
-          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[var(--gold)] ${
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
             mobileMenuOpen
-              ? "text-[var(--gold)]"
-              : "text-[var(--text-secondary)]"
+              ? "text-accent"
+              : "text-ink-secondary"
           }`}
         >
           {mobileMenuOpen ? (
@@ -451,37 +493,55 @@ export function Navbar({
         <section
           id="mobile-more-menu"
           aria-label="Menu lainnya"
-          className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-50 space-y-4 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 shadow-2xl md:hidden"
+          className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom)+0.5rem)] z-50 space-y-4 rounded-2xl border border-outline bg-surface p-4 shadow-2xl md:hidden"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">
+            <h2 className="text-sm font-semibold text-ink">
               Menu lainnya
             </h2>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Tutup menu"
-              className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--card-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+              className="rounded-lg p-2 text-ink-secondary hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-[var(--text-secondary)]">
-              Tema tampilan
-            </span>
-            <ThemeSwitcher />
-          </div>
-          <div className="grid grid-cols-2 gap-2 border-t border-[var(--card-border)] pt-3">
-            {!appInstalled && (
-              <button
-                type="button"
-                onClick={() => void handleInstallApp()}
-                className="flex min-h-11 items-center gap-2 rounded-xl border border-[var(--gold)]/40 bg-[var(--card-subtle)] px-3 py-2.5 text-left text-xs text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
-              >
-                <Download className="h-4 w-4 shrink-0 text-[var(--gold)]" />
-                Instal aplikasi
-              </button>
+          <div className="grid grid-cols-2 gap-2 border-t border-outline pt-3">
+            {viewMode === "deck" && onJumpToSlide && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onJumpToSlide("ledger");
+                  }}
+                  className="min-h-11 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  Daftar isi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onJumpToSlide("map");
+                  }}
+                  className="min-h-11 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  Peta presentasi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onJumpToSlide("stats");
+                  }}
+                  className="min-h-11 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  Rekapitulasi
+                </button>
+              </>
             )}
             {onOpenOverview && (
               <button
@@ -491,7 +551,7 @@ export function Navbar({
                   setActiveMobileDestination("catalog");
                   onOpenOverview();
                 }}
-                className="rounded-xl border border-[var(--card-border)] bg-[var(--card-subtle)] px-3 py-2.5 text-left text-xs text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+                className="rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
               >
                 Indeks cepat
               </button>
@@ -499,21 +559,39 @@ export function Navbar({
             <Link
               href="/admin"
               onClick={() => setMobileMenuOpen(false)}
-              className="rounded-xl border border-[var(--card-border)] bg-[var(--card-subtle)] px-3 py-2.5 text-left text-xs text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+              className="flex min-h-11 items-center gap-2 rounded-xl border border-outline bg-surface-raised px-3 py-2.5 text-left text-xs text-ink focus-visible:outline-2 focus-visible:outline-accent"
             >
+              <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
               Panel admin
             </Link>
           </div>
         </section>
       )}
 
+      {actionError && (
+        <div
+          role="alert"
+          className="fixed bottom-5 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 rounded-xl border border-danger/40 bg-surface px-4 py-3 text-sm text-danger shadow-xl"
+        >
+          <span>{actionError}</span>
+          <button
+            type="button"
+            onClick={() => setActionError("")}
+            aria-label="Tutup pesan"
+            className="rounded-md p-1 hover:bg-surface-raised"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {installHelpOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-overlay/70 p-4">
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="install-help-title"
-            className="w-full max-w-sm rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-5 text-[var(--foreground)] shadow-2xl"
+            className="w-full max-w-sm rounded-2xl border border-outline bg-surface p-5 text-ink shadow-2xl"
           >
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 id="install-help-title" className="font-semibold">
@@ -524,20 +602,20 @@ export function Navbar({
                 onClick={() => setInstallHelpOpen(false)}
                 aria-label="Tutup petunjuk instalasi"
                 autoFocus
-                className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--card-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--gold)]"
+                className="rounded-lg p-2 text-ink-secondary hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="text-sm leading-relaxed text-ink-secondary">
               {getInstallInstructions()}
             </p>
             {installError && (
-              <p role="alert" className="mt-3 text-sm text-red-400">
+              <p role="alert" className="mt-3 text-sm text-danger">
                 {installError}
               </p>
             )}
-            <p className="mt-3 text-xs text-[var(--text-muted)]">
+            <p className="mt-3 text-xs text-ink-muted">
               Instalasi tersedia melalui browser yang mendukung PWA pada situs
               HTTPS.
             </p>

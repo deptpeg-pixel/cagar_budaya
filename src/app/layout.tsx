@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans, IBM_Plex_Mono } from "next/font/google";
+import { browserChromeColor } from "@/lib/design-tokens/colors";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -9,14 +10,14 @@ const fraunces = Fraunces({
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-sans",
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
   weight: ["400", "500", "600"],
-  variable: "--font-mono",
+  variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
   display: "swap",
 });
@@ -71,7 +72,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080706",
+  themeColor: browserChromeColor,
   viewportFit: "cover",
 };
 

@@ -163,10 +163,10 @@ export default function MapInteractive({
             width: ${size}px;
             height: ${size}px;
             background: ${color};
-            border: 2px solid #ffffff;
+            border: 2px solid var(--palette-ink-secondary);
             border-radius: 50% 50% 50% 0;
             transform: rotate(-45deg);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 10px var(--palette-shadow-soft);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -174,7 +174,7 @@ export default function MapInteractive({
             <div style="
               width: 8px;
               height: 8px;
-              background: #ffffff;
+              background: var(--palette-ink-secondary);
               border-radius: 50%;
               transform: rotate(45deg);
             "></div>
@@ -208,12 +208,12 @@ export default function MapInteractive({
       if (photoUrl) {
         try {
           const parsedUrl = new URL(photoUrl);
-          if (parsedUrl.protocol === "https:" &&
-              (parsedUrl.hostname.endsWith(".supabase.co") ||
-               parsedUrl.hostname === "images.unsplash.com")) {
+          const isVideoFile = /\.(mp4|webm|mov|mkv)$/i.test(parsedUrl.pathname);
+          if (parsedUrl.protocol === "https:" && !isVideoFile) {
             const image = document.createElement("img");
             image.src = parsedUrl.toString();
             image.alt = "";
+            image.loading = "lazy";
             image.onerror = () => { image.style.display = "none"; };
             image.style.cssText =
               "width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px;";
@@ -233,19 +233,19 @@ export default function MapInteractive({
 
       const name = document.createElement("div");
       name.style.cssText =
-        "font-weight:700;font-size:14px;color:var(--foreground);line-height:1.25;margin-bottom:4px;";
+        "font-weight:700;font-size:14px;color:var(--palette-ink);line-height:1.25;margin-bottom:4px;";
       name.textContent = b.nama;
       popupContent.appendChild(name);
 
       const address = document.createElement("div");
       address.style.cssText =
-        "font-size:11px;color:var(--text-secondary);margin-bottom:8px;";
+        "font-size:11px;color:var(--palette-ink-secondary);margin-bottom:8px;";
       address.textContent = b.alamat || "Alamat belum tercatat";
       popupContent.appendChild(address);
 
       const button = document.createElement("button");
       button.style.cssText =
-        "width:100%;background:#d4af37;color:#0b0a08;font-weight:700;font-size:11px;padding:7px 10px;border-radius:6px;border:none;cursor:pointer;";
+        "width:100%;background:var(--palette-accent);color:var(--palette-accent-contrast);font-weight:700;font-size:11px;padding:7px 10px;border-radius:6px;border:none;cursor:pointer;";
       button.textContent = "Buka Detail Gedung ➔";
       button.addEventListener("click", () => {
         if (onSelectRef.current) onSelectRef.current(b.id);
@@ -272,7 +272,7 @@ export default function MapInteractive({
   return (
     <div
       style={{ minHeight: height === "100%" ? "500px" : height }}
-      className={`relative w-full h-full rounded-xl overflow-hidden border border-[#2c2822] bg-[#141311] ${className}`}
+      className={`relative w-full h-full rounded-xl overflow-hidden border border-outline bg-surface ${className}`}
     >
       <div
         ref={mapContainerRef}
@@ -282,7 +282,7 @@ export default function MapInteractive({
       {!isClient && (
         <div
           style={{ height }}
-          className="w-full flex items-center justify-center text-[#a89f91] text-xs font-mono"
+          className="w-full flex items-center justify-center text-ink-secondary text-xs font-mono"
         >
           Memuat Peta Sebaran Cagar Budaya...
         </div>

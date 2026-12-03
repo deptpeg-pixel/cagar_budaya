@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS public.bangunan_cagar_budaya (
   nama TEXT NOT NULL,
   didirikan TEXT,
   tahun_didirikan INTEGER,
+  era_arsitektur TEXT,
   status TEXT NOT NULL CHECK (status IN ('Nasional', 'Provinsi', 'Kota', 'Kabupaten')),
   sk TEXT,
   tgl_sk TEXT,

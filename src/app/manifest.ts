@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { browserChromeColor } from "@/lib/design-tokens/colors";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -11,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#080706",
-    theme_color: "#080706",
+    background_color: browserChromeColor,
+    theme_color: browserChromeColor,
     categories: ["education", "books", "travel"],
     icons: [
       {
