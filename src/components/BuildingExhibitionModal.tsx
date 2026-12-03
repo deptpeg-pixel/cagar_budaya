@@ -13,8 +13,7 @@ import {
   BookOpen,
   Compass,
   Award,
-  Share2,
-  Check
+  Share2
 } from "lucide-react";
 import { CagarBudayaItem } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
@@ -40,7 +39,6 @@ export default function BuildingExhibitionModal({
     buildingId: string;
     index: number;
   } | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const activePhotoIdx =
     photoSelection && building && photoSelection.buildingId === building.id
       ? photoSelection.index
@@ -156,18 +154,6 @@ export default function BuildingExhibitionModal({
     typeof window !== "undefined"
       ? `${window.location.origin}/?monumen=${encodeURIComponent(building.id)}`
       : `/?monumen=${encodeURIComponent(building.id)}`;
-
-  const handleCopyShareLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedId(building.id);
-      setTimeout(() => {
-        setCopiedId((prev) => (prev === building.id ? null : prev));
-      }, 2200);
-    } catch {
-      // Fallback ignored if clipboard is restricted
-    }
-  };
 
   const whatsappShareHref = `https://wa.me/?text=${encodeURIComponent(
     `${building.nama} (${building.didirikan || "Cagar Budaya GPIB"}) — ${
@@ -402,24 +388,6 @@ export default function BuildingExhibitionModal({
                     <span>Buka Google Maps</span>
                   </a>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => void handleCopyShareLink()}
-                  className="px-4 py-2 rounded-xl border border-outline bg-surface hover:border-accent text-ink-secondary hover:text-accent-strong text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  {copiedId === building.id ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-status-city" />
-                      <span className="text-status-city font-semibold">Tautan Tersalin</span>
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>Salin Tautan</span>
-                    </>
-                  )}
-                </button>
 
                 <a
                   href={whatsappShareHref}
