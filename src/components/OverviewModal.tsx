@@ -43,7 +43,12 @@ export default function OverviewModal({
   );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/85 backdrop-blur-md p-4 sm:p-6 overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ringkasan Slide dan Bangunan"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/85 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+    >
       <div className="relative w-full max-w-5xl bg-surface border border-outline rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="p-5 border-b border-outline flex items-center justify-between gap-4 bg-surface">

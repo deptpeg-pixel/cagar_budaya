@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Maximize, Minimize } from "lucide-react";
 import { FotoBangunan } from "@/lib/types";
 
@@ -20,15 +20,25 @@ export default function LightboxModal({
   buildingTitle = "",
 }: LightboxModalProps) {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
+  const [prevSync, setPrevSync] = useState({ isOpen, initialIndex });
   const [isContain, setIsContain] = useState(true);
 
-  useEffect(() => {
+  if (prevSync.isOpen !== isOpen || prevSync.initialIndex !== initialIndex) {
+    setPrevSync({ isOpen, initialIndex });
     setCurrentIndex(initialIndex);
-  }, [initialIndex, isOpen]);
+  }
+
+  const handlePrev = useCallback(() => {
+    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : fotos.length - 1));
+  }, [fotos.length]);
+
+  const handleNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev < fotos.length - 1 ? prev + 1 : 0));
+  }, [fotos.length]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return;
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft") handlePrev();
       if (e.key === "ArrowRight") handleNext();
@@ -36,22 +46,19 @@ export default function LightboxModal({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, currentIndex, fotos]);
+  }, [isOpen, onClose, handlePrev, handleNext]);
 
   if (!isOpen || !fotos || fotos.length === 0) return null;
 
   const currentFoto = fotos[currentIndex] || fotos[0];
 
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : fotos.length - 1));
-  };
-
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev < fotos.length - 1 ? prev + 1 : 0));
-  };
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/95 backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Galeri ${buildingTitle}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay/95 backdrop-blur-md"
+    >
       {/* Top Bar */}
       <div className="absolute top-4 inset-x-4 flex items-center justify-between text-ink z-10">
         <div>

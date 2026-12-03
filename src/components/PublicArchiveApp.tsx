@@ -1,11 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { Navbar } from "@/components/Navbar";
-import DeckView from "@/components/DeckView";
 import CatalogView from "@/components/CatalogView";
-import OverviewModal from "@/components/OverviewModal";
 import { CagarBudayaItem } from "@/lib/types";
+
+const DeckView = dynamic(() => import("@/components/DeckView"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex-1 flex items-center justify-center p-12 text-xs font-mono text-ink-secondary">
+      Memuat mode presentasi...
+    </div>
+  ),
+});
+
+const OverviewModal = dynamic(() => import("@/components/OverviewModal"), {
+  ssr: false,
+});
 
 interface PublicArchiveAppProps {
   initialItems: CagarBudayaItem[];
