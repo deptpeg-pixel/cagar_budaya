@@ -188,11 +188,19 @@ export default function MapInteractive({
       }
 
       const initialCenter: [number, number] = [-2.5489, 118.0149];
+      const indonesiaBounds: Leaflet.LatLngBoundsExpression = [
+        [-14, 92],
+        [10, 144],
+      ];
       const map = L.map(mapContainerRef.current, {
         center: initialCenter,
         zoom: zoomLevel,
+        minZoom: 4,
+        maxZoom: 18,
+        maxBounds: indonesiaBounds,
+        maxBoundsViscosity: 0.8,
         zoomControl: true,
-        scrollWheelZoom: true,
+        scrollWheelZoom: false,
         zoomAnimation: false,
         fadeAnimation: true,
       });
@@ -202,7 +210,8 @@ export default function MapInteractive({
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        maxZoom: 19,
+        maxZoom: 18,
+        noWrap: true,
       }).addTo(map);
 
       const layerGroup = L.layerGroup().addTo(map);

@@ -1183,17 +1183,6 @@ export default function CatalogView({
                     Sumber Data &amp; Standar SK
                   </Link>
                 </li>
-                <li>
-                  <a
-                    href="https://gpib.or.id/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-accent-strong transition-colors"
-                  >
-                    <span>Portal Majelis Sinode GPIB</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </li>
               </ul>
             </div>
           </div>
@@ -1203,14 +1192,6 @@ export default function CatalogView({
             <span>
               © {new Date().getFullYear()} Cagar Budaya GPIB · Gereja Protestan di Indonesia bagian Barat
             </span>
-            <a
-              href="https://gpib.or.id/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-accent-strong transition-colors"
-            >
-              gpib.or.id
-            </a>
           </div>
         </div>
       </footer>
