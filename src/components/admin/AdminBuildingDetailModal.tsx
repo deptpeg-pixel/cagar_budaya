@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import {
   Archive,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Edit,
   FileText,
   Image as ImageIcon,
@@ -21,9 +24,12 @@ interface AdminBuildingDetailModalProps {
   onRestore: (item: CagarBudayaItem) => void;
 }
 
+const isVideoUrl = (src: string) => /\.(mp4|webm|mov|mkv)(\?.*)?$/i.test(src);
+
 /**
  * Detail modal opened when tapping/clicking a building in the Admin list.
- * Houses Edit and Archive/Restore actions cleanly outside the compact list.
+ * Includes an interactive multi-media preview + thumbnail filmstrip and
+ * Edit / Archive / Restore actions.
  */
 export default function AdminBuildingDetailModal({
   item,
@@ -32,10 +38,21 @@ export default function AdminBuildingDetailModal({
   onArchive,
   onRestore,
 }: AdminBuildingDetailModalProps) {
-  const mainPhoto = item.fotos?.[item.mainIdx || 0] || item.fotos?.[0] || null;
-  const isVideo = mainPhoto
-    ? /\.(mp4|webm|mov|mkv)(\?.*)?$/i.test(mainPhoto.src)
-    : false;
+  const mediaList = item.fotos || [];
+  const [mediaIndex, setMediaIndex] = useState(() =>
+    Math.min(item.mainIdx || 0, Math.max(mediaList.length - 1, 0))
+  );
+
+  const activeMedia = mediaList[mediaIndex] || mediaList[0] || null;
+  const activeIsVideo = activeMedia ? isVideoUrl(activeMedia.src) : false;
+
+  const handlePrevMedia = () => {
+    setMediaIndex((prev) => (prev > 0 ? prev - 1 : mediaList.length - 1));
+  };
+
+  const handleNextMedia = () => {
+    setMediaIndex((prev) => (prev < mediaList.length - 1 ? prev + 1 : 0));
+  };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/80 backdrop-blur-sm p-3 sm:p-4">
@@ -77,13 +94,91 @@ export default function AdminBuildingDetailModal({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          {mainPhoto && !isVideo && (
-            <div className="w-full h-44 sm:h-52 rounded-xl overflow-hidden border border-outline bg-canvas">
-              <img
-                src={mainPhoto.src}
-                alt={item.nama}
-                className="w-full h-full object-cover"
-              />
+          {activeMedia && (
+            <div className="space-y-2">
+              {/* Main Preview */}
+              <div className="relative w-full h-48 sm:h-56 rounded-xl overflow-hidden border border-outline bg-canvas">
+                {activeIsVideo ? (
+                  <video
+                    key={activeMedia.src}
+                    src={activeMedia.src}
+                    controls
+                    playsInline
+                    className="w-full h-full object-contain bg-overlay"
+                  />
+                ) : (
+                  <img
+                    src={activeMedia.src}
+                    alt={activeMedia.cap || item.nama}
+                    className="w-full h-full object-cover"
+                  />
+                )}
+
+                {mediaList.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevMedia}
+                      aria-label="Media sebelumnya"
+                      className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-overlay/75 text-ink hover:bg-overlay border border-outline/60 transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextMedia}
+                      aria-label="Media berikutnya"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-overlay/75 text-ink hover:bg-overlay border border-outline/60 transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                    <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-overlay/80 border border-outline/60 text-[10px] font-mono text-ink">
+                      {mediaIndex + 1} / {mediaList.length}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {activeMedia.cap && (
+                <p className="text-[11px] font-serif italic text-ink-secondary text-center px-2">
+                  “{activeMedia.cap}”
+                </p>
+              )}
+
+              {/* Thumbnail Filmstrip */}
+              {mediaList.length > 1 && (
+                <div className="flex items-center gap-2 overflow-x-auto py-1">
+                  {mediaList.map((media, idx) => {
+                    const isSelected = idx === mediaIndex;
+                    const thumbIsVideo = isVideoUrl(media.src);
+                    return (
+                      <button
+                        key={media.id || idx}
+                        type="button"
+                        onClick={() => setMediaIndex(idx)}
+                        aria-label={`Pilih media ${idx + 1}`}
+                        className={`w-14 h-14 rounded-lg border overflow-hidden shrink-0 cursor-pointer transition-all bg-surface-raised ${
+                          isSelected
+                            ? "border-accent ring-2 ring-accent/40"
+                            : "border-outline opacity-70 hover:opacity-100 hover:border-accent/60"
+                        }`}
+                      >
+                        {thumbIsVideo ? (
+                          <div className="w-full h-full flex items-center justify-center text-[9px] font-mono text-accent bg-surface-raised">
+                            ▶ VIDEO
+                          </div>
+                        ) : (
+                          <img
+                            src={media.src}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -104,7 +199,7 @@ export default function AdminBuildingDetailModal({
                 <span>Media</span>
               </div>
               <div className="font-semibold text-ink">
-                {item.fotos?.length || 0} foto/video
+                {mediaList.length} foto/video
               </div>
             </div>
 
@@ -190,4 +285,3 @@ export default function AdminBuildingDetailModal({
     </div>
   );
 }
-

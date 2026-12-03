@@ -555,6 +555,7 @@ export default function AdminDashboardPage() {
 
       {detailModalOpen && activeItem && (
         <AdminBuildingDetailModal
+          key={activeItem.id}
           item={activeItem}
           onClose={() => setDetailModalOpen(false)}
           onEdit={handleOpenEdit}
