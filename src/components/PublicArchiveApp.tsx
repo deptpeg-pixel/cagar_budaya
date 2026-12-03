@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import DeckView from "@/components/DeckView";
 import CatalogView from "@/components/CatalogView";
@@ -21,6 +21,16 @@ export default function PublicArchiveApp({
   const [viewMode, setViewMode] = useState<"deck" | "grid">("grid");
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [overviewOpen, setOverviewOpen] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      window.location.hostname !== "localhost"
+    ) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
 
   // Jump to specific slide kind
   const handleJumpToSlide = (

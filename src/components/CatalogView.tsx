@@ -54,6 +54,7 @@ export default function CatalogView({
   const [activeEra, setActiveEra] = useState<string>("all");
   const [activeRegion, setActiveRegion] = useState<string>("Semua");
   const [sortBy, setSortBy] = useState<"no" | "nama" | "tahun">("no");
+  const [visibleLimit, setVisibleLimit] = useState<number>(12);
 
   // Spotlight hero carousel index
   const [heroIdx, setHeroIdx] = useState(0);
@@ -867,9 +868,10 @@ export default function CatalogView({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-            {filteredItems.map((b) => {
-              const photoSrc = b.fotos && b.fotos.length > 0 ? b.fotos[0].src : null;
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+              {filteredItems.slice(0, visibleLimit).map((b) => {
+                const photoSrc = b.fotos && b.fotos.length > 0 ? b.fotos[0].src : null;
 
               return (
                 <div
@@ -970,7 +972,27 @@ export default function CatalogView({
                   </div>
                 </div>
               );
-            })}
+              })}
+            </div>
+
+            {filteredItems.length > visibleLimit && (
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((prev) => prev + 12)}
+                  className="px-5 py-2.5 rounded-xl bg-accent text-accent-contrast text-xs font-bold hover:brightness-110 shadow-md shadow-accent/20 transition-all cursor-pointer"
+                >
+                  Tampilkan 12 Lainnya ({filteredItems.length - visibleLimit} tersisa)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit(filteredItems.length)}
+                  className="px-4 py-2.5 rounded-xl border border-outline bg-surface hover:border-accent text-ink-secondary hover:text-accent-strong text-xs font-mono transition-colors cursor-pointer"
+                >
+                  Tampilkan Semua ({filteredItems.length})
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>
