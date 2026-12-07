@@ -121,8 +121,12 @@ export default function AdminBuildingFormModal({
           ))}
         </div>
 
-        {/* Modal Form Body */}
-        <form onSubmit={onSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+        {/* Modal Form Body (noValidate prevents native HTML browser tooltips) */}
+        <form
+          onSubmit={onSubmit}
+          noValidate
+          className="flex-1 overflow-y-auto p-6 space-y-4"
+        >
           {/* Tab 1: Info */}
           {activeTab === "info" && (
             <div className="space-y-4">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useCallback } from "react";
+import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import {
@@ -116,10 +116,18 @@ export default function AdminDashboardPage() {
     router.push("/");
   };
 
-  const showNotification = (type: "success" | "error", message: string) => {
-    setNotification({ type, message });
-    setTimeout(() => setNotification(null), 4000);
-  };
+  const notifyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showNotification = useCallback(
+    (type: "success" | "error", message: string) => {
+      if (notifyTimerRef.current) clearTimeout(notifyTimerRef.current);
+      setNotification({ type, message });
+      notifyTimerRef.current = setTimeout(() => {
+        setNotification(null);
+      }, 4500);
+    },
+    []
+  );
 
   const handleOpenDetail = (item: CagarBudayaItem) => {
     setActiveItem(item);
@@ -167,16 +175,25 @@ export default function AdminDashboardPage() {
   const handleSaveForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSaving) return;
-    if (!formData.nama) {
-      showNotification("error", "Nama bangunan wajib diisi");
+
+    const nextNo = Number(formData.no) || 0;
+    if (nextNo < 1) {
+      setActiveTab("info");
+      showNotification("error", "Nomor urut bangunan wajib diisi (minimal 1)");
       return;
     }
 
-    const nextNo = Number(formData.no) || 1;
+    if (!formData.nama?.trim()) {
+      setActiveTab("info");
+      showNotification("error", "Nama bangunan / jemaat wajib diisi");
+      return;
+    }
+
     const duplicateNo = items.find(
       (b) => b.no === nextNo && b.id !== formData.id
     );
     if (duplicateNo) {
+      setActiveTab("info");
       showNotification(
         "error",
         `Nomor urut #${nextNo} sudah digunakan oleh ${duplicateNo.nama}`
@@ -458,18 +475,32 @@ export default function AdminDashboardPage() {
 
         {notification && (
           <div
-            className={`p-4 rounded-xl border text-xs flex items-center gap-3 transition-all ${
+            role="status"
+            aria-live="polite"
+            className={`fixed top-4 right-4 left-4 sm:left-auto sm:max-w-md z-[80] p-4 rounded-xl border text-xs flex items-center justify-between gap-3 shadow-2xl backdrop-blur-md transition-all ${
               notification.type === "success"
-                ? "bg-status-city/15 border-status-city/40 text-status-city-strong"
-                : "bg-danger/20 border-danger/40 text-danger"
+                ? "bg-surface/95 border-status-city/60 text-status-city-strong"
+                : "bg-surface/95 border-danger/60 text-danger"
             }`}
           >
-            {notification.type === "success" ? (
-              <CheckCircle className="w-4 h-4 flex-shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-            )}
-            <span className="font-medium">{notification.message}</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              {notification.type === "success" ? (
+                <CheckCircle className="w-4 h-4 flex-shrink-0 text-status-city" />
+              ) : (
+                <AlertCircle className="w-4 h-4 flex-shrink-0 text-danger" />
+              )}
+              <span className="font-medium leading-snug">
+                {notification.message}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setNotification(null)}
+              aria-label="Tutup notifikasi"
+              className="p-1 rounded-md hover:bg-surface-raised shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
         )}
 

@@ -41,34 +41,46 @@ export async function POST(req: NextRequest) {
 
     const supabase = getSupabaseAdmin();
     let savedToPostgres = false;
+    let postgresError: string | null = null;
+    const now = new Date().toISOString();
 
     // 1. Try saving to PostgreSQL tables if they exist
     if (supabase) {
-      const { error: upsertErr } = await supabase
+      const basePayload = {
+        id: item.id,
+        no: item.no,
+        nama: item.nama,
+        didirikan: item.didirikan,
+        tahun_didirikan: item.tahunDidirikan,
+        era_arsitektur: item.eraArsitektur || null,
+        status: item.status,
+        sk: item.sk,
+        tgl_sk: item.tglSK,
+        ket: item.ket,
+        alamat: item.alamat,
+        narasi: item.narasi,
+        lat: item.lat,
+        lng: item.lng,
+        fit: item.fit || "cover",
+        main_idx: item.mainIdx || 0,
+        updated_at: now,
+      };
+
+      let { error: upsertErr } = await supabase
         .from("bangunan_cagar_budaya")
         .upsert({
-          id: item.id,
-          no: item.no,
-          nama: item.nama,
-          didirikan: item.didirikan,
-          tahun_didirikan: item.tahunDidirikan,
-          era_arsitektur: item.eraArsitektur || null,
-          status: item.status,
-          sk: item.sk,
-          tgl_sk: item.tglSK,
-          ket: item.ket,
-          alamat: item.alamat,
-          narasi: item.narasi,
-          lat: item.lat,
-          lng: item.lng,
-          fit: item.fit || "cover",
-          main_idx: item.mainIdx || 0,
+          ...basePayload,
           archived: Boolean(item.archived),
-          archived_at: item.archived
-            ? item.archivedAt || new Date().toISOString()
-            : null,
-          updated_at: new Date().toISOString(),
+          archived_at: item.archived ? item.archivedAt || now : null,
         });
+
+      // Fallback if Postgres table hasn't added `archived`/`archived_at` columns yet
+      if (upsertErr && /archived/i.test(upsertErr.message)) {
+        const retry = await supabase
+          .from("bangunan_cagar_budaya")
+          .upsert(basePayload);
+        upsertErr = retry.error;
+      }
 
       if (!upsertErr) {
         savedToPostgres = true;
@@ -88,6 +100,9 @@ export async function POST(req: NextRequest) {
           }));
           await supabase.from("bangunan_fotos").insert(fotoRows);
         }
+      } else {
+        postgresError = upsertErr.message;
+        console.error("Postgres upsert error:", upsertErr);
       }
     }
 
@@ -95,11 +110,18 @@ export async function POST(req: NextRequest) {
     const currentList = (await readCloudStorageDB()) || [...INITIAL_CAGAR_BUDAYA];
     const idx = currentList.findIndex((b) => b.id === item.id);
     if (idx >= 0) {
-      currentList[idx] = { ...item, updatedAt: new Date().toISOString() };
+      currentList[idx] = { ...item, updatedAt: now };
     } else {
-      currentList.push({ ...item, createdAt: new Date().toISOString() });
+      currentList.push({ ...item, createdAt: now });
     }
     const savedToStorage = await writeCloudStorageDB(currentList);
+
+    if (postgresError && !/relation .* does not exist/i.test(postgresError)) {
+      return NextResponse.json(
+        { success: false, error: `Gagal menyimpan ke database: ${postgresError}` },
+        { status: 500 }
+      );
+    }
 
     if (!savedToPostgres && !savedToStorage) {
       return NextResponse.json(
@@ -137,7 +159,7 @@ export async function DELETE(req: NextRequest) {
     const now = new Date().toISOString();
     const supabase = getSupabaseAdmin();
     if (supabase) {
-      await supabase
+      const { error: archiveErr } = await supabase
         .from("bangunan_cagar_budaya")
         .update({
           archived: true,
@@ -145,6 +167,18 @@ export async function DELETE(req: NextRequest) {
           updated_at: now,
         })
         .eq("id", id);
+
+      if (archiveErr && !/relation .* does not exist/i.test(archiveErr.message)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: /archived/i.test(archiveErr.message)
+              ? "Kolom arsip (archived) belum ditambahkan pada tabel Supabase."
+              : `Gagal mengarsipkan di database: ${archiveErr.message}`,
+          },
+          { status: 500 }
+        );
+      }
     }
 
     const currentList = (await readCloudStorageDB()) || [...INITIAL_CAGAR_BUDAYA];
