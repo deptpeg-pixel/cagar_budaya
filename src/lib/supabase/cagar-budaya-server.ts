@@ -1,5 +1,6 @@
 import { INITIAL_CAGAR_BUDAYA } from "@/data/initialData";
-import { CagarBudayaItem, FotoBangunan } from "@/lib/types";
+import { resolveSkStatus } from "@/lib/heritage-helpers";
+import { CagarBudayaItem, FotoBangunan, SkStatus } from "@/lib/types";
 import {
   CLOUD_DB_PATH,
   ensureMediaBucket,
@@ -86,19 +87,41 @@ export async function writeCloudStorageDB(
  */
 export async function getServerBangunanList(options?: {
   includeArchived?: boolean;
+  maskPrivateSk?: boolean;
 }): Promise<{
   source: DataSourceKind;
   items: CagarBudayaItem[];
 }> {
   const includeArchived = Boolean(options?.includeArchived);
-  const filterVisible = (list: CagarBudayaItem[]) =>
-    includeArchived ? list : list.filter((item) => !item.archived);
+  const maskPrivateSk = options?.maskPrivateSk ?? true;
+
+  const prepareItems = (list: CagarBudayaItem[]) =>
+    list
+      .filter((item) => includeArchived || !item.archived)
+      .map((item) => {
+        const resolvedStatus = resolveSkStatus(item);
+        const showSkPublic = Boolean(item.showSkPublic);
+        if (maskPrivateSk && !showSkPublic) {
+          return {
+            ...item,
+            skStatus: resolvedStatus,
+            showSkPublic: false,
+            sk: "",
+            tglSK: "",
+          };
+        }
+        return {
+          ...item,
+          skStatus: resolvedStatus,
+          showSkPublic,
+        };
+      });
 
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return {
       source: "initial",
-      items: filterVisible(INITIAL_CAGAR_BUDAYA),
+      items: prepareItems(INITIAL_CAGAR_BUDAYA),
     };
   }
 
@@ -136,6 +159,8 @@ export async function getServerBangunanList(options?: {
           status: b.status,
           sk: b.sk || "",
           tglSK: b.tgl_sk || "",
+          skStatus: (b.sk_status as SkStatus) || undefined,
+          showSkPublic: Boolean(b.show_sk_public),
           ket: b.ket || "",
           alamat: b.alamat || "",
           narasi: b.narasi || "",
@@ -151,7 +176,7 @@ export async function getServerBangunanList(options?: {
         }))
       );
 
-      return { source: "postgres", items: filterVisible(items) };
+      return { source: "postgres", items: prepareItems(items) };
     }
   } catch {
     // Fall through to Supabase Cloud Storage JSON DB
@@ -159,13 +184,13 @@ export async function getServerBangunanList(options?: {
 
   const cloudItems = await readCloudStorageDB();
   if (cloudItems && cloudItems.length > 0) {
-    return { source: "supabase-storage", items: filterVisible(cloudItems) };
+    return { source: "supabase-storage", items: prepareItems(cloudItems) };
   }
 
   await writeCloudStorageDB(INITIAL_CAGAR_BUDAYA);
   return {
     source: "supabase-storage-seeded",
-    items: filterVisible(INITIAL_CAGAR_BUDAYA),
+    items: prepareItems(INITIAL_CAGAR_BUDAYA),
   };
 }
 

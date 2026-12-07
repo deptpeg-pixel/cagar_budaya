@@ -1,5 +1,6 @@
 export type CagarBudayaStatus = "Nasional" | "Provinsi" | "Kota" | "Kabupaten";
 export type EraArsitektur = "17" | "18" | "19" | "20";
+export type SkStatus = "resmi" | "proses" | "belum";
 
 export interface FotoBangunan {
   id?: string;
@@ -18,6 +19,8 @@ export interface CagarBudayaItem {
   status: CagarBudayaStatus;
   sk: string;
   tglSK: string;
+  skStatus?: SkStatus;
+  showSkPublic?: boolean;
   ket: string;
   alamat: string;
   narasi: string;
@@ -39,6 +42,8 @@ export interface CagarBudayaFormData {
   status: CagarBudayaStatus;
   sk: string;
   tglSK: string;
+  skStatus?: SkStatus;
+  showSkPublic?: boolean;
   ket: string;
   alamat: string;
   narasi: string;

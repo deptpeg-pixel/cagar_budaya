@@ -15,11 +15,12 @@ import {
 } from "lucide-react";
 import { CagarBudayaItem, CagarBudayaStatus, FotoBangunan } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
-import { getEraInfo } from "@/lib/heritage-helpers";
+import { getEraInfo, resolveSkStatus } from "@/lib/heritage-helpers";
 import { typography } from "@/lib/design-tokens/typography";
 import MapInteractive from "./MapInteractive";
 import LightboxModal from "./LightboxModal";
 import ArchImage from "./ArchImage";
+import SkStatusBadge from "./SkStatusBadge";
 
 interface DeckViewProps {
   items: CagarBudayaItem[];
@@ -335,11 +336,11 @@ export default function DeckView({
                           {b.status}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-[11px] text-ink-secondary max-w-xs truncate">
-                        {b.sk || "—"}
+                      <td className="py-2.5 px-3 text-[11px] text-ink-secondary max-w-xs">
+                        <SkStatusBadge item={b} compact />
                       </td>
                       <td className="py-2.5 px-3 font-mono text-[11px] text-ink-secondary">
-                        {b.tglSK || "—"}
+                        {b.showSkPublic && b.tglSK ? b.tglSK : "—"}
                       </td>
                       <td className="py-2.5 px-3 text-[11px] text-ink-secondary max-w-xs truncate">
                         {b.alamat || "—"}
@@ -538,21 +539,25 @@ export default function DeckView({
                     <div className="p-3 rounded-xl border border-outline bg-surface">
                       <div className="text-[10px] font-mono text-ink-muted uppercase mb-1 flex items-center gap-1">
                         <Calendar className="w-3 h-3 text-status-provincial" />
-                        <span>Tanggal Penetapan SK</span>
+                        <span>Status Penetapan SK</span>
                       </div>
                       <div className="font-semibold text-ink">
-                        {b.tglSK || "—"}
+                        {b.showSkPublic && b.tglSK
+                          ? b.tglSK
+                          : resolveSkStatus(b) === "resmi"
+                          ? "Tercatat di Arsip"
+                          : resolveSkStatus(b) === "proses"
+                          ? "Dalam Proses"
+                          : "—"}
                       </div>
                     </div>
 
                     <div className="col-span-2 p-3 rounded-xl border border-outline bg-surface">
-                      <div className="text-[10px] font-mono text-ink-muted uppercase mb-1 flex items-center gap-1">
+                      <div className="text-[10px] font-mono text-ink-muted uppercase mb-1.5 flex items-center gap-1">
                         <FileText className="w-3 h-3 text-status-city" />
                         <span>Surat Keputusan (SK)</span>
                       </div>
-                      <div className="font-semibold text-ink text-xs">
-                        {b.sk || "—"}
-                      </div>
+                      <SkStatusBadge item={b} />
                     </div>
 
                     {b.ket && (

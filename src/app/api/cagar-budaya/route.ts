@@ -7,6 +7,7 @@ import {
   writeCloudStorageDB,
 } from "@/lib/supabase/cagar-budaya-server";
 import { INITIAL_CAGAR_BUDAYA } from "@/data/initialData";
+import { resolveSkStatus } from "@/lib/heritage-helpers";
 import { CagarBudayaItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -16,13 +17,15 @@ export async function GET(req: NextRequest) {
     req.nextUrl.searchParams.get("includeArchived") === "1";
 
   let includeArchived = false;
+  let maskPrivateSk = true;
   if (includeArchivedParam) {
     const authError = await requireAdmin(req);
     if (authError) return authError;
     includeArchived = true;
+    maskPrivateSk = false;
   }
 
-  const result = await getServerBangunanList({ includeArchived });
+  const result = await getServerBangunanList({ includeArchived, maskPrivateSk });
   return NextResponse.json(result);
 }
 
@@ -70,12 +73,17 @@ export async function POST(req: NextRequest) {
         .from("bangunan_cagar_budaya")
         .upsert({
           ...basePayload,
+          sk_status: item.skStatus || resolveSkStatus(item),
+          show_sk_public: Boolean(item.showSkPublic),
           archived: Boolean(item.archived),
           archived_at: item.archived ? item.archivedAt || now : null,
         });
 
-      // Fallback if Postgres table hasn't added `archived`/`archived_at` columns yet
-      if (upsertErr && /archived/i.test(upsertErr.message)) {
+      // Fallback if Postgres table hasn't added optional columns yet
+      if (
+        upsertErr &&
+        /archived|sk_status|show_sk_public/i.test(upsertErr.message)
+      ) {
         const retry = await supabase
           .from("bangunan_cagar_budaya")
           .upsert(basePayload);

@@ -37,7 +37,11 @@ import {
   deleteBangunanItem,
   uploadBangunanMediaBatch,
 } from "@/lib/supabase/service";
-import { extractFoundedYear, STATUS_LIST } from "@/lib/heritage-helpers";
+import {
+  extractFoundedYear,
+  resolveSkStatus,
+  STATUS_LIST,
+} from "@/lib/heritage-helpers";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 
 export default function AdminDashboardPage() {
@@ -144,6 +148,8 @@ export default function AdminDashboardPage() {
       status: "Nasional",
       sk: "",
       tglSK: "",
+      skStatus: "belum",
+      showSkPublic: false,
       ket: "",
       alamat: "",
       narasi: "",
@@ -218,6 +224,8 @@ export default function AdminDashboardPage() {
         status: (formData.status as CagarBudayaStatus) || "Nasional",
         sk: formData.sk || "",
         tglSK: formData.tglSK || "",
+        skStatus: formData.skStatus || resolveSkStatus(formData),
+        showSkPublic: Boolean(formData.showSkPublic),
         ket: formData.ket || "",
         alamat: formData.alamat || "",
         narasi: formData.narasi || "",

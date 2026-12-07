@@ -224,6 +224,12 @@ export default function AdminBuildingDetailModal({
               <div className="font-semibold text-ink break-words">
                 {item.sk || "—"}
               </div>
+              <div className="mt-1 text-[10px] font-mono text-ink-muted">
+                Publik:{" "}
+                {item.showSkPublic
+                  ? "Nomor SK ditampilkan"
+                  : "Hanya indikator status"}
+              </div>
             </div>
 
             <div className="p-3 rounded-xl border border-outline bg-surface-raised/40 col-span-2 sm:col-span-1">

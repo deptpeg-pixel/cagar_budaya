@@ -1,4 +1,60 @@
-import { CagarBudayaItem, CagarBudayaStatus } from "@/lib/types";
+import { CagarBudayaItem, CagarBudayaStatus, SkStatus } from "@/lib/types";
+
+/**
+ * Resolves the SK legal document status ("resmi" | "proses" | "belum")
+ * from explicit `skStatus` or falls back to inspecting the `sk` string.
+ */
+export function resolveSkStatus(item: {
+  skStatus?: SkStatus;
+  sk?: string;
+}): SkStatus {
+  if (
+    item.skStatus === "resmi" ||
+    item.skStatus === "proses" ||
+    item.skStatus === "belum"
+  ) {
+    return item.skStatus;
+  }
+
+  const raw = (item.sk || "").trim().toLowerCase();
+  if (!raw || raw === "-" || raw === "—" || /^belum/i.test(raw)) {
+    return "belum";
+  }
+  if (/proses|pengajuan|usulan|tahap/i.test(raw)) {
+    return "proses";
+  }
+  return "resmi";
+}
+
+export function getSkStatusMeta(status: SkStatus): {
+  label: string;
+  shortLabel: string;
+  badgeClass: string;
+} {
+  switch (status) {
+    case "resmi":
+      return {
+        label: "SK Penetapan Resmi",
+        shortLabel: "SK Resmi",
+        badgeClass:
+          "border-status-city/40 bg-status-city/15 text-status-city-strong",
+      };
+    case "proses":
+      return {
+        label: "Dalam Proses Penetapan",
+        shortLabel: "Dalam Proses",
+        badgeClass:
+          "border-accent/40 bg-accent/15 text-accent-strong",
+      };
+    case "belum":
+    default:
+      return {
+        label: "Belum Ditetapkan",
+        shortLabel: "Belum Ada SK",
+        badgeClass: "border-outline bg-surface-raised text-ink-muted",
+      };
+  }
+}
 
 export const STATUS_LIST: CagarBudayaStatus[] = [
   "Nasional",

@@ -6,8 +6,13 @@ import {
   CagarBudayaItem,
   CagarBudayaStatus,
   EraArsitektur,
+  SkStatus,
 } from "@/lib/types";
-import { extractFoundedYear, STATUS_LIST } from "@/lib/heritage-helpers";
+import {
+  extractFoundedYear,
+  resolveSkStatus,
+  STATUS_LIST,
+} from "@/lib/heritage-helpers";
 import { padNumber } from "@/lib/utils";
 import CustomSelect from "@/components/ui/CustomSelect";
 
@@ -305,6 +310,67 @@ export default function AdminBuildingFormModal({
                     placeholder="Contoh: 24 September 2018"
                     className="w-full mt-1 bg-surface border border-outline rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:border-accent"
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[11px] font-mono text-ink-secondary uppercase">
+                    Status Dokumen SK (Indikator Publik)
+                  </label>
+                  <CustomSelect
+                    ariaLabel="Status Dokumen SK"
+                    value={formData.skStatus || resolveSkStatus(formData)}
+                    onChange={(val) =>
+                      onFormDataChange({
+                        ...formData,
+                        skStatus: val as SkStatus,
+                      })
+                    }
+                    className="mt-1"
+                    options={[
+                      { value: "resmi", label: "✓ SK Penetapan Resmi" },
+                      { value: "proses", label: "⏳ Dalam Proses Penetapan" },
+                      { value: "belum", label: "— Belum Ada SK" },
+                    ]}
+                  />
+                </div>
+
+                <div>
+                  <span className="block text-[11px] font-mono text-ink-secondary uppercase">
+                    Tampilkan Nomor SK di Publik
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(formData.showSkPublic)}
+                    onClick={() =>
+                      onFormDataChange({
+                        ...formData,
+                        showSkPublic: !formData.showSkPublic,
+                      })
+                    }
+                    className={`w-full min-h-11 mt-1 px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      formData.showSkPublic
+                        ? "border-status-city/50 bg-status-city/15 text-status-city-strong font-semibold"
+                        : "border-outline bg-surface text-ink-secondary hover:border-accent/60"
+                    }`}
+                  >
+                    <span className="truncate">
+                      {formData.showSkPublic
+                        ? "Ya · Tampilkan Nomor SK"
+                        : "Tidak · Hanya Status"}
+                    </span>
+                    <span
+                      className={`w-9 h-5 rounded-full p-0.5 transition-colors shrink-0 flex items-center ${
+                        formData.showSkPublic
+                          ? "bg-status-city justify-end"
+                          : "bg-outline justify-start"
+                      }`}
+                    >
+                      <span className="w-4 h-4 rounded-full bg-surface shadow" />
+                    </span>
+                  </button>
                 </div>
               </div>
 

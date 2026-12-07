@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS public.bangunan_cagar_budaya (
   status TEXT NOT NULL CHECK (status IN ('Nasional', 'Provinsi', 'Kota', 'Kabupaten')),
   sk TEXT,
   tgl_sk TEXT,
+  sk_status TEXT DEFAULT 'resmi' CHECK (sk_status IN ('resmi', 'proses', 'belum')),
+  show_sk_public BOOLEAN DEFAULT false NOT NULL,
   ket TEXT,
   alamat TEXT,
   narasi TEXT,

@@ -17,8 +17,9 @@ import {
 } from "lucide-react";
 import { CagarBudayaItem } from "@/lib/types";
 import { getStatusBadgeClass, getStatusColor, padNumber } from "@/lib/utils";
-import { getEraInfo } from "@/lib/heritage-helpers";
+import { getEraInfo, resolveSkStatus } from "@/lib/heritage-helpers";
 import ArchImage from "./ArchImage";
+import SkStatusBadge from "./SkStatusBadge";
 
 interface BuildingExhibitionModalProps {
   building: CagarBudayaItem | null;
@@ -321,25 +322,29 @@ export default function BuildingExhibitionModal({
                 </div>
                 <div>
                   <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
-                    Tanggal Penetapan SK
+                    Status Penetapan SK
                   </div>
                   <div className="text-base font-serif font-bold text-ink mt-0.5">
-                    {building.tglSK || "Terdaftar Resmi"}
+                    {building.showSkPublic && building.tglSK
+                      ? building.tglSK
+                      : resolveSkStatus(building) === "resmi"
+                      ? "Tercatat di Arsip"
+                      : resolveSkStatus(building) === "proses"
+                      ? "Dalam Proses"
+                      : "—"}
                   </div>
                 </div>
               </div>
 
               <div className="sm:col-span-2 p-4 rounded-2xl border border-outline bg-surface flex items-start gap-3">
-                <div className="p-2.5 rounded-xl bg-status-city/15 text-status-city">
+                <div className="p-2.5 rounded-xl bg-status-city/15 text-status-city shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-ink-muted mb-1">
                     Surat Keputusan (SK) Cagar Budaya
                   </div>
-                  <div className="text-sm font-semibold text-ink mt-0.5 break-words">
-                    {building.sk || "Dokumen SK Inventaris Cagar Budaya"}
-                  </div>
+                  <SkStatusBadge item={building} />
                 </div>
               </div>
             </div>

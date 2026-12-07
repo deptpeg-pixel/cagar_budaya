@@ -6,7 +6,6 @@ import {
   Search, 
   MapPin, 
   Calendar, 
-  FileText, 
   ArrowUpDown,
   Compass,
   Clock,
@@ -31,6 +30,7 @@ import MapInteractive from "./MapInteractive";
 import BuildingExhibitionModal from "./BuildingExhibitionModal";
 import ArchImage from "./ArchImage";
 import CustomSelect from "./ui/CustomSelect";
+import SkStatusBadge from "./SkStatusBadge";
 
 interface CatalogViewProps {
   items: CagarBudayaItem[];
@@ -945,9 +945,8 @@ export default function CatalogView({
                       </p>
 
                       <div className="pt-2 space-y-1.5 text-[11px] text-ink-muted border-t border-outline">
-                        <div className="flex items-center gap-1.5 truncate">
-                          <FileText className="w-3.5 h-3.5 text-status-city flex-shrink-0" />
-                          <span className="truncate">{b.sk || "SK Terdaftar"}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <SkStatusBadge item={b} compact />
                         </div>
                         <div className="flex items-center gap-1.5 truncate">
                           <MapPin className="w-3.5 h-3.5 text-status-provincial flex-shrink-0" />
