@@ -513,7 +513,7 @@ export default function DeckView({
                       <span>Narasi Sejarah & Arsitektur</span>
                     </div>
                     {b.narasi ? (
-                      <p className="text-sm text-ink-secondary leading-relaxed font-light">
+                      <p className="text-sm text-ink-secondary leading-relaxed font-light whitespace-pre-line">
                         {b.narasi}
                       </p>
                     ) : (

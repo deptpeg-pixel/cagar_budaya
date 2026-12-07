@@ -293,7 +293,7 @@ export default function BuildingExhibitionModal({
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>Sejarah & Karakteristik Bangunan</span>
               </div>
-              <p className="text-sm sm:text-base text-ink-secondary leading-relaxed font-light">
+              <p className="text-sm sm:text-base text-ink-secondary leading-relaxed font-light whitespace-pre-line">
                 {building.narasi ||
                   `${building.nama} merupakan salah satu bangunan cagar budaya bersejarah di lingkungan Gereja Protestan di Indonesia bagian Barat (GPIB) yang memiliki nilai penting bagi sejarah perkembangan gereja, arsitektur kolonial, dan warisan budaya nasional.`}
               </p>

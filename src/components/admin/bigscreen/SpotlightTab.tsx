@@ -170,7 +170,7 @@ export default function SpotlightTab({
                 <span className="hidden sm:inline">Edit Langsung (Live)</span>
               </button>
             </div>
-            <p className="text-sm text-ink-secondary leading-relaxed font-light max-h-36 overflow-y-auto">
+            <p className="text-sm text-ink-secondary leading-relaxed font-light max-h-36 overflow-y-auto whitespace-pre-line">
               {currentBuilding.narasi ||
                 "Narasi sejarah gedung belum dilengkapi. Klik tombol 'Edit Langsung' untuk menambahkan keterangan arsitektur dan sejarah berdirinya."}
             </p>
